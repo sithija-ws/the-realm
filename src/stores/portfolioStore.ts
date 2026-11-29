@@ -3,7 +3,7 @@
 // ==============================================================================
 
 import { create } from 'zustand';
-import type { PortfolioState, ChapterId, PerformanceTier, ExperienceMode } from '@/types/store';
+import type { PortfolioState, ChapterId, PerformanceTier, ExperienceMode, UserModePreference } from '@/types/store';
 
 export const usePortfolioStore = create<PortfolioState>((set) => ({
   // Navigation Defaults
@@ -15,6 +15,8 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
   performanceTier: 'tier-2',
   detectedFps: 60,
   experienceMode: '3d',
+  userModePreference: 'auto',
+  profilerReason: 'Initial SSR state',
   isReducedMotion: false,
   isWebGLSupported: true,
   isContextLost: false,
@@ -38,10 +40,15 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
   setChapterProgress: (progress: number) => set({ chapterProgress: progress }),
   setPerformanceTier: (tier: PerformanceTier) => set({ performanceTier: tier }),
   setExperienceMode: (mode: ExperienceMode) => set({ experienceMode: mode }),
+  setUserModePreference: (pref: UserModePreference) => set({ userModePreference: pref }),
   toggleExperienceMode: () =>
-    set((state) => ({
-      experienceMode: state.experienceMode === '3d' ? '2d' : '3d',
-    })),
+    set((state) => {
+      const nextMode = state.experienceMode === '3d' ? '2d' : '3d';
+      return {
+        experienceMode: nextMode,
+        userModePreference: nextMode,
+      };
+    }),
   setReducedMotion: (reduced: boolean) =>
     set({
       isReducedMotion: reduced,

@@ -1,19 +1,19 @@
 import type { ProfileData } from '@/types/content';
 
 export const fallbackProfile: ProfileData = {
-  fullName: 'Software Systems Engineer',
-  title: 'Software Systems Engineer & Architectural Craftsman',
-  headline: 'Architecting resilient, high-performance systems from foundational principles to interactive reality.',
-  bio: 'Computer Science and ICT undergraduate specializing in Software Systems. Passionate about systems architecture, database internals, low-latency computing, and intelligent systems. Committed to pragmatic engineering, measurable performance, and transparent craftsmanship.',
-  engineeringPhilosophy: 'Simplicity before complexity. Understand the machine, optimize the critical path, and engineer for failure from day zero.',
+  fullName: 'Software Systems Engineering Student',
+  title: 'Undergraduate in Software Systems',
+  headline: 'Undergraduate studying Software Systems at the University of Kelaniya, developing real-world software applications and exploring system architectures.',
+  bio: 'ICT undergraduate specializing in Software Systems at the Faculty of Computing & Technology, University of Kelaniya. Focused on full-stack development, database engineering, system architecture, and building practical software systems. Actively learning, building, and exploring modern computing paradigms.',
+  engineeringPhilosophy: 'Understand the fundamentals, write clean and maintainable code, test defensively, and respect the underlying system.',
   education: {
-    institution: 'University Computer Science / ICT Department',
-    degree: 'Bachelor of Science in Information & Communication Technology',
-    specialization: 'Software Systems Engineering',
+    institution: 'University of Kelaniya',
+    degree: 'BICT (Hons), Faculty of Computing & Technology',
+    specialization: 'Software Systems',
   },
-  contactEmail: 'contact@therealm.dev',
-  githubUrl: 'https://github.com',
-  linkedinUrl: 'https://linkedin.com',
-  location: 'Global / Remote',
+  contactEmail: '[email-placeholder@domain.com]',
+  githubUrl: 'https://github.com/[your-github-username]',
+  linkedinUrl: 'https://linkedin.com/in/[your-linkedin-username]',
+  location: 'Kelaniya, Sri Lanka',
   resumePdfUrl: '/assets/documents/resume.pdf',
 };

@@ -6,6 +6,8 @@ export type PerformanceTier = 'tier-0' | 'tier-1' | 'tier-2' | 'tier-3';
 
 export type ExperienceMode = '3d' | '2d';
 
+export type UserModePreference = 'auto' | '3d' | '2d';
+
 export type ChapterId = 
   | 'boot'
   | 'entrance'
@@ -26,6 +28,8 @@ export interface PortfolioState {
   performanceTier: PerformanceTier;
   detectedFps: number;
   experienceMode: ExperienceMode;
+  userModePreference: UserModePreference;
+  profilerReason: string;
   isReducedMotion: boolean;
   isWebGLSupported: boolean;
   isContextLost: boolean;
@@ -49,6 +53,7 @@ export interface PortfolioState {
   setChapterProgress: (progress: number) => void;
   setPerformanceTier: (tier: PerformanceTier) => void;
   setExperienceMode: (mode: ExperienceMode) => void;
+  setUserModePreference: (pref: UserModePreference) => void;
   toggleExperienceMode: () => void;
   setReducedMotion: (reduced: boolean) => void;
   setWebGLSupported: (supported: boolean) => void;

@@ -2,8 +2,8 @@ import type { SiteConfiguration } from '@/types/content';
 
 export const fallbackSiteConfig: SiteConfiguration = {
   heroTitle: 'THE REALM',
-  heroSubtitle: 'Software Systems Engineer & Architectural Craftsman',
-  heroPhilosophy: 'Engineering resilient, high-performance systems from foundational principles to interactive reality.',
+  heroSubtitle: 'Software Systems Undergraduate Portfolio',
+  heroPhilosophy: 'Grounded in computer science foundations, developing real-world software systems.',
   chapterVisibility: {
     entrance: true,
     origin: true,
@@ -13,11 +13,11 @@ export const fallbackSiteConfig: SiteConfiguration = {
     timeline: true,
     portal: true,
   },
-  seoTitle: 'The Realm — Cinematic Software Engineering Portfolio',
-  seoDescription: 'An interactive cinematic journey and technical documentary representing the software engineering craftsmanship of a Computer Science & ICT undergraduate.',
+  seoTitle: 'THE REALM — Interactive Engineering Portfolio',
+  seoDescription: 'An interactive portfolio presenting software engineering projects, system architecture studies, and academic foundations.',
   ogImageUrl: '/assets/images/og-image.png',
-  contactEmail: 'contact@therealm.dev',
-  githubUrl: 'https://github.com',
-  linkedinUrl: 'https://linkedin.com',
+  contactEmail: '[email-placeholder@domain.com]',
+  githubUrl: 'https://github.com/[your-github-username]',
+  linkedinUrl: 'https://linkedin.com/in/[your-linkedin-username]',
   is3dEnabledDefault: true,
 };

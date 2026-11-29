@@ -1,4 +1,5 @@
 import React from 'react';
+import { HUD } from '@/components/dom/HUD';
 
 export default function PublicLayout({
   children,
@@ -15,8 +16,11 @@ export default function PublicLayout({
         Skip to main content
       </a>
 
+      {/* Persistent Navigation HUD */}
+      <HUD />
+
       {/* Main Public Content Track */}
-      <main id="main-content" className="flex-1 w-full" tabIndex={-1}>
+      <main id="main-content" className="flex-1 w-full pt-14" tabIndex={-1}>
         {children}
       </main>
     </div>
