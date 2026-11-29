@@ -1,0 +1,48 @@
+import type { TimelineEntry } from '@/types/content';
+
+export const fallbackTimeline: TimelineEntry[] = [
+  {
+    id: 'time-1',
+    category: 'education',
+    title: 'Commenced Computer Science / ICT Undergraduate Degree',
+    dateDisplay: 'Year 1',
+    eventDate: '2023-09-01',
+    description: 'Immersed in computer science foundations: discrete mathematics, data structures, computer architecture, and object-oriented systems design.',
+    takeaway: 'Understood that software engineering begins with mathematical rigor and mechanical sympathy for hardware.',
+    displayOrder: 1,
+    isPublished: true,
+  },
+  {
+    id: 'time-2',
+    category: 'project',
+    title: 'Engineered First Full-Stack Relational Systems',
+    dateDisplay: 'Year 2',
+    eventDate: '2024-03-15',
+    description: 'Built complex relational web applications utilizing normalized PostgreSQL databases, connection pooling, and RESTful APIs.',
+    takeaway: 'Experienced firsthand the criticality of database indexing, query execution plans, and transaction isolation levels.',
+    displayOrder: 2,
+    isPublished: true,
+  },
+  {
+    id: 'time-3',
+    category: 'hurdle',
+    title: 'Overcoming Concurrency Race Conditions',
+    dateDisplay: 'Year 2',
+    eventDate: '2024-10-20',
+    description: 'Encountered subtle multi-threaded race conditions in an asynchronous task processor under heavy load.',
+    takeaway: 'Shifted from heuristic debugging to rigorous state machine analysis and atomic database operations.',
+    displayOrder: 3,
+    isPublished: true,
+  },
+  {
+    id: 'time-4',
+    category: 'research',
+    title: 'Specialization in Software Systems Architecture & Intelligent Systems',
+    dateDisplay: 'Current Focus',
+    eventDate: '2025-01-10',
+    description: 'Focusing on distributed consensus algorithms, high-efficiency WebGL graphics, secure cloud architectures, and retrieval-augmented AI systems.',
+    takeaway: 'The modern systems engineer bridges low-level architectural rigor with modern interactive paradigms.',
+    displayOrder: 4,
+    isPublished: true,
+  },
+];
