@@ -1,5 +1,7 @@
 import React from 'react';
 import { HUD } from '@/components/dom/HUD';
+import { LazyCanvas } from '@/components/canvas/LazyCanvas';
+import { BootOverlay } from '@/components/boot/BootOverlay';
 
 export default function PublicLayout({
   children,
@@ -16,11 +18,17 @@ export default function PublicLayout({
         Skip to main content
       </a>
 
+      {/* Chapter 0: Cinematic Boot Sequence Overlay */}
+      <BootOverlay />
+
+      {/* 3D Background Canvas Layer (Lazy-loaded, unmounted in 2D mode) */}
+      <LazyCanvas />
+
       {/* Persistent Navigation HUD */}
       <HUD />
 
       {/* Main Public Content Track */}
-      <main id="main-content" className="flex-1 w-full pt-14" tabIndex={-1}>
+      <main id="main-content" className="relative z-10 flex-1 w-full pt-14" tabIndex={-1}>
         {children}
       </main>
     </div>
