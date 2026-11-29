@@ -19,6 +19,7 @@ export class AssetPipeline {
   private isRunning = false;
   private isFinished = false;
   private options: Required<AssetLoaderOptions>;
+  private pipelineAbortController: AbortController | null = null;
 
   constructor(items: AssetItem[] = [], options: AssetLoaderOptions = {}) {
     this.items = [...items];
@@ -38,13 +39,24 @@ export class AssetPipeline {
     this.items.push(item);
   }
 
+  /**
+   * Immediately cancels all ongoing asset fetch operations and halts the pipeline.
+   */
+  public abort(): void {
+    if (this.pipelineAbortController) {
+      this.pipelineAbortController.abort();
+    }
+    this.isRunning = false;
+  }
+
   public getState(): AssetLoadingState {
     const total = this.items.length;
     const loaded = this.loadedCount;
     const failed = this.failedCount;
     const processed = loaded + failed;
     const percentage = total === 0 ? 100 : Math.min(100, Math.floor((processed / total) * 100));
-    const isComplete = this.isFinished || (total === 0 && !this.isRunning) || processed >= total;
+    const isAborted = Boolean(this.pipelineAbortController?.signal.aborted);
+    const isComplete = !isAborted && (this.isFinished || (total === 0 && !this.isRunning) || processed >= total);
 
     return {
       total,
@@ -62,16 +74,26 @@ export class AssetPipeline {
    * Executes real asset fetching. If 0 assets are queued, completes immediately
    * with zero artificial loading delay.
    */
-  public async loadAll(): Promise<AssetLoadingState> {
+  public async loadAll(externalSignal?: AbortSignal): Promise<AssetLoadingState> {
     if (this.isRunning) {
       return this.getState();
     }
 
+    this.pipelineAbortController = new AbortController();
     this.isRunning = true;
     this.isFinished = false;
     this.loadedCount = 0;
     this.failedCount = 0;
     this.errors = [];
+
+    // Connect external signal if provided
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        this.abort();
+        return this.getState();
+      }
+      externalSignal.addEventListener('abort', () => this.abort(), { once: true });
+    }
 
     // Zero-asset case: complete immediately without fake waiting
     if (this.items.length === 0) {
@@ -88,7 +110,7 @@ export class AssetPipeline {
     const concurrency = 4;
     const queue = [...this.items];
     const workers = Array.from({ length: Math.min(concurrency, queue.length) }, async () => {
-      while (queue.length > 0) {
+      while (queue.length > 0 && this.isRunning && !this.pipelineAbortController?.signal.aborted) {
         const item = queue.shift();
         if (!item) break;
         await this.loadSingleItem(item);
@@ -107,11 +129,19 @@ export class AssetPipeline {
   }
 
   private async loadSingleItem(item: AssetItem, attempt = 0): Promise<void> {
+    if (!this.isRunning || this.pipelineAbortController?.signal.aborted) {
+      return;
+    }
+
     this.activeItem = item.id;
     this.options.onProgress(this.getState());
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), this.options.timeoutMs);
+    const itemController = new AbortController();
+    const timeoutId = setTimeout(() => itemController.abort(), this.options.timeoutMs);
+
+    // Link pipeline-level abort to this individual request
+    const onPipelineAbort = () => itemController.abort();
+    this.pipelineAbortController?.signal.addEventListener('abort', onPipelineAbort, { once: true });
 
     try {
       // Check if fetch is available (browser, edge runtime, or node with fetch)
@@ -121,9 +151,9 @@ export class AssetPipeline {
         return;
       }
 
-      // Fetch asset with timeout
+      // Fetch asset with timeout and abort signal
       const response = await fetch(item.url, {
-        signal: controller.signal,
+        signal: itemController.signal,
         cache: 'default',
       });
 
@@ -141,10 +171,15 @@ export class AssetPipeline {
       this.loadedCount++;
       this.options.onItemLoaded(item);
     } catch (err: unknown) {
+      // If the entire pipeline was intentionally aborted, exit cleanly
+      if (this.pipelineAbortController?.signal.aborted) {
+        return;
+      }
+
       const errorMessage = err instanceof Error ? err.message : String(err);
 
       if (attempt < this.options.maxRetries) {
-        // Retry with backoff
+        // Retry with backoff (counts are not incremented on retry)
         await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)));
         return this.loadSingleItem(item, attempt + 1);
       }
@@ -160,6 +195,7 @@ export class AssetPipeline {
       this.options.onItemFailed(item, err instanceof Error ? err : new Error(errorMessage));
     } finally {
       clearTimeout(timeoutId);
+      this.pipelineAbortController?.signal.removeEventListener('abort', onPipelineAbort);
       this.options.onProgress(this.getState());
     }
   }

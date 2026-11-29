@@ -25,7 +25,8 @@ export interface PortfolioState {
   chapterProgress: number; // 0.0 to 1.0 within active chapter
   
   // Hardware & Quality Tier
-  performanceTier: PerformanceTier;
+  performanceTier: PerformanceTier; // Hardware capability tier (tier-1, tier-2, tier-3, or tier-0 if WebGL unsupported)
+  effectiveTier: PerformanceTier;   // Effective visual tier (tier-0 when 2D mode is active, matches tier in 3D)
   detectedFps: number;
   experienceMode: ExperienceMode;
   userModePreference: UserModePreference;
@@ -33,6 +34,8 @@ export interface PortfolioState {
   isReducedMotion: boolean;
   isWebGLSupported: boolean;
   isContextLost: boolean;
+  isContextRestorable: boolean;
+  canvasKey: number; // Remount key for clean context restoration
   
   // Audio State (Strict Opt-in)
   isAudioMuted: boolean;
@@ -52,12 +55,14 @@ export interface PortfolioState {
   setScrollProgress: (progress: number) => void;
   setChapterProgress: (progress: number) => void;
   setPerformanceTier: (tier: PerformanceTier) => void;
+  setEffectiveTier: (tier: PerformanceTier) => void;
   setExperienceMode: (mode: ExperienceMode) => void;
   setUserModePreference: (pref: UserModePreference) => void;
   toggleExperienceMode: () => void;
   setReducedMotion: (reduced: boolean) => void;
   setWebGLSupported: (supported: boolean) => void;
-  setContextLost: (lost: boolean) => void;
+  setContextLost: (lost: boolean, restorable?: boolean) => void;
+  retry3DExperience: () => void;
   toggleAudio: () => void;
   setInteracting: (interacting: boolean) => void;
   setScrolling: (scrolling: boolean) => void;

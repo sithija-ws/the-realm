@@ -28,6 +28,9 @@ export function HUD() {
   const isAudioMuted = usePortfolioStore((s) => s.isAudioMuted);
   const toggleAudio = usePortfolioStore((s) => s.toggleAudio);
   const setActiveChapter = usePortfolioStore((s) => s.setActiveChapter);
+  const isContextLost = usePortfolioStore((s) => s.isContextLost);
+  const isContextRestorable = usePortfolioStore((s) => s.isContextRestorable);
+  const retry3DExperience = usePortfolioStore((s) => s.retry3DExperience);
 
   const { profile, setModePreference } = useDeviceTier();
 
@@ -188,8 +191,28 @@ export function HUD() {
                   <span className="text-[10px] text-emerald-400">Zero GPU</span>
                 </button>
 
-                <div className="mt-2 pt-2 border-t border-[#26262e]/50 px-2 text-[10px] text-[#6b7280] leading-tight">
-                  {profile.reason}
+                {/* Context Loss Recovery Trigger (Deliberate user-initiated remount) */}
+                {isContextLost && isContextRestorable && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      retry3DExperience();
+                      setIsModeMenuOpen(false);
+                    }}
+                    className="w-full text-left px-2 py-1.5 rounded bg-[#ff5c00]/15 border border-[#ff5c00]/60 text-[#ff5c00] hover:bg-[#ff5c00]/25 font-semibold flex items-center justify-between transition-colors my-1"
+                    role="menuitem"
+                  >
+                    <span>Restore 3D Scene</span>
+                    <span className="text-xs">↺</span>
+                  </button>
+                )}
+
+                <div className="mt-2 pt-2 border-t border-[#26262e]/50 px-2 text-[10px] text-[#6b7280] flex flex-col gap-1 leading-tight">
+                  <div className="text-[#9ca3af]">
+                    Capability: <strong className="text-[#f4ede4]">{profile.tier.toUpperCase()}</strong> | Active:{' '}
+                    <strong className="text-[#ff5c00]">{profile.effectiveMode.toUpperCase()}</strong>
+                  </div>
+                  <div>{profile.reason}</div>
                 </div>
               </div>
             )}

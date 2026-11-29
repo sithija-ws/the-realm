@@ -9,6 +9,7 @@ import React, { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { usePortfolioStore } from '@/stores/portfolioStore';
+import { scheduleAmbientFrame } from '@/lib/canvas/animationScheduler';
 
 export function MonolithSilhouette() {
   const meshRef = useRef<THREE.Group>(null);
@@ -21,12 +22,36 @@ export function MonolithSilhouette() {
 
   // Subtle breathing rotation
   useFrame((state) => {
-    if (isReducedMotion || !meshRef.current) return;
+    if (!meshRef.current) return;
+
+    // In reduced-motion mode, guarantee a static, canonical resting posture (0, 0, 0)
+    // without requesting any further frames (0 FPS idle).
+    if (isReducedMotion) {
+      if (
+        meshRef.current.rotation.x !== 0 ||
+        meshRef.current.rotation.y !== 0 ||
+        meshRef.current.position.y !== 0
+      ) {
+        meshRef.current.rotation.set(0, 0, 0);
+        meshRef.current.position.set(0, 0, 0);
+      }
+      return;
+    }
+
+    // When the browser tab is hidden, suspend animation calculations entirely.
+    if (typeof document !== 'undefined' && document.hidden) return;
+
     const t = state.clock.getElapsedTime();
     // Subtle, slow breathing yaw (2.5° max) and vertical bobbing
     meshRef.current.rotation.y = Math.sin(t * 0.4) * 0.045;
     meshRef.current.rotation.x = Math.cos(t * 0.3) * 0.02;
     meshRef.current.position.y = Math.sin(t * 0.6) * 0.05;
+
+    // Request subsequent frame under demand rendering for continuous ambient breathing
+    scheduleAmbientFrame(state.invalidate, {
+      isReducedMotion,
+      hasActiveAnimations: true,
+    });
   });
 
   return (

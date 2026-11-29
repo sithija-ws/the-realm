@@ -13,6 +13,7 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
 
   // Hardware & Quality Tier Defaults (Tier 2 Balanced default before profiling)
   performanceTier: 'tier-2',
+  effectiveTier: 'tier-2',
   detectedFps: 60,
   experienceMode: '3d',
   userModePreference: 'auto',
@@ -20,6 +21,8 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
   isReducedMotion: false,
   isWebGLSupported: true,
   isContextLost: false,
+  isContextRestorable: false,
+  canvasKey: 1,
 
   // Audio Defaults (Strict Zero-Autoplay Protocol: Muted)
   isAudioMuted: true,
@@ -38,8 +41,17 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
   setActiveChapter: (chapter: ChapterId) => set({ activeChapter: chapter }),
   setScrollProgress: (progress: number) => set({ scrollProgress: progress }),
   setChapterProgress: (progress: number) => set({ chapterProgress: progress }),
-  setPerformanceTier: (tier: PerformanceTier) => set({ performanceTier: tier }),
-  setExperienceMode: (mode: ExperienceMode) => set({ experienceMode: mode }),
+  setPerformanceTier: (tier: PerformanceTier) =>
+    set((state) => ({
+      performanceTier: tier,
+      effectiveTier: state.experienceMode === '2d' ? 'tier-0' : tier,
+    })),
+  setEffectiveTier: (tier: PerformanceTier) => set({ effectiveTier: tier }),
+  setExperienceMode: (mode: ExperienceMode) =>
+    set((state) => ({
+      experienceMode: mode,
+      effectiveTier: mode === '2d' ? 'tier-0' : state.performanceTier,
+    })),
   setUserModePreference: (pref: UserModePreference) => set({ userModePreference: pref }),
   toggleExperienceMode: () =>
     set((state) => {
@@ -47,25 +59,35 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
       return {
         experienceMode: nextMode,
         userModePreference: nextMode,
+        effectiveTier: nextMode === '2d' ? 'tier-0' : state.performanceTier,
       };
     }),
   setReducedMotion: (reduced: boolean) =>
     set({
       isReducedMotion: reduced,
-      experienceMode: reduced ? '2d' : '3d',
-      performanceTier: reduced ? 'tier-0' : 'tier-2',
     }),
   setWebGLSupported: (supported: boolean) =>
-    set({
+    set((state) => ({
       isWebGLSupported: supported,
-      experienceMode: supported ? '3d' : '2d',
-      performanceTier: supported ? 'tier-2' : 'tier-0',
-    }),
-  setContextLost: (lost: boolean) =>
-    set({
+      experienceMode: supported ? state.experienceMode : '2d',
+      effectiveTier: supported ? (state.experienceMode === '2d' ? 'tier-0' : state.performanceTier) : 'tier-0',
+    })),
+  setContextLost: (lost: boolean, restorable = false) =>
+    set((state) => ({
       isContextLost: lost,
+      isContextRestorable: restorable,
       experienceMode: lost ? '2d' : '3d',
-    }),
+      effectiveTier: lost ? 'tier-0' : state.performanceTier,
+    })),
+  retry3DExperience: () =>
+    set((state) => ({
+      isContextLost: false,
+      isContextRestorable: false,
+      canvasKey: state.canvasKey + 1,
+      experienceMode: '3d',
+      userModePreference: '3d',
+      effectiveTier: state.performanceTier,
+    })),
   toggleAudio: () =>
     set((state) => ({
       isAudioMuted: !state.isAudioMuted,

@@ -8,9 +8,10 @@ import type { PerformanceTier, ExperienceMode } from '@/types/store';
 export type UserModePreference = 'auto' | '3d' | '2d';
 
 export interface DeviceProfile {
-  tier: PerformanceTier;
-  effectiveMode: ExperienceMode;
-  selectedMode: UserModePreference;
+  tier: PerformanceTier;            // Hardware capability tier (tier-1, tier-2, tier-3, or tier-0 if WebGL unsupported)
+  effectiveTier: PerformanceTier;   // Effective rendering tier (tier-0 when 2D mode is active, matches tier in 3D)
+  effectiveMode: ExperienceMode;    // '3d' or '2d'
+  selectedMode: UserModePreference; // 'auto', '3d', or '2d'
   isWebGLSupported: boolean;
   isWebGL2: boolean;
   isReducedMotion: boolean;
@@ -31,6 +32,7 @@ const PREFERENCE_STORAGE_KEY = 'the_realm_render_mode_pref';
  */
 export const DEFAULT_SSR_PROFILE: DeviceProfile = {
   tier: 'tier-2',
+  effectiveTier: 'tier-2',
   effectiveMode: '3d',
   selectedMode: 'auto',
   isWebGLSupported: true,
@@ -75,8 +77,10 @@ export function setStoredModePreference(pref: UserModePreference): void {
 }
 
 /**
- * Evaluates browser and device capabilities to determine the optimal
- * rendering tier (Tier 0 to Tier 3) and effective experience mode (3D vs 2D).
+ * Evaluates browser and device capabilities to determine:
+ * 1. Hardware capability tier (Tier 0 to Tier 3) reflecting machine capacity.
+ * 2. Effective experience mode (3D vs 2D) based on user preference and WebGL availability.
+ * 3. Effective visual tier (Tier 0 in 2D mode, hardware tier in 3D mode).
  */
 export function profileDeviceCapabilities(
   manualPreference?: UserModePreference,
@@ -109,144 +113,85 @@ export function profileDeviceCapabilities(
     window.innerWidth < 768 ||
     (typeof navigator.maxTouchPoints === 'number' && navigator.maxTouchPoints > 1);
 
-  // 6. Evaluate Constraints & Determine Effective Mode
-  let effectiveMode: ExperienceMode = '3d';
-  let tier: PerformanceTier = 'tier-2';
-  let reason = '';
+  // 6. Evaluate Hardware Capability Tier independently
+  let hardwareTier: PerformanceTier = 'tier-2';
+  let hardwareReason = '';
 
-  // Constraint Check A: Explicit 2D Mode Selected
+  if (!webgl.isSupported) {
+    hardwareTier = 'tier-0';
+    hardwareReason = 'WebGL is not supported by device/browser';
+  } else if (webgl.isSoftwareRenderer) {
+    hardwareTier = 'tier-0';
+    hardwareReason = 'Software-emulated GPU detected (CPU rasterization fallback)';
+  } else {
+    // Multi-metric scoring based strictly on hardware capabilities
+    let hardwareScore = 0;
+
+    // CPU Concurrency Scoring
+    if (hardwareConcurrency >= 8) hardwareScore += 2;
+    else if (hardwareConcurrency >= 4) hardwareScore += 1;
+
+    // Device Memory Scoring (if supported by browser)
+    if (deviceMemoryGb !== undefined) {
+      if (deviceMemoryGb >= 8) hardwareScore += 2;
+      else if (deviceMemoryGb >= 4) hardwareScore += 1;
+      else if (deviceMemoryGb <= 2) hardwareScore -= 1;
+    }
+
+    // GPU Texture Capability Scoring
+    if (webgl.maxTextureSize >= 8192) hardwareScore += 2;
+    else if (webgl.maxTextureSize >= 4096) hardwareScore += 1;
+    else hardwareScore -= 1;
+
+    // WebGL 2.0 Feature Scoring
+    if (webgl.isWebGL2) hardwareScore += 1;
+
+    // Desktop vs Mobile Bonus
+    if (!isMobile) hardwareScore += 1;
+
+    // Assign Hardware Tier
+    if (hardwareScore >= 6) {
+      hardwareTier = 'tier-3';
+      hardwareReason = `Tier 3 High-Performance (Score: ${hardwareScore}, ${hardwareConcurrency} cores, GPU texture: ${webgl.maxTextureSize}px)`;
+    } else if (hardwareScore >= 3) {
+      hardwareTier = 'tier-2';
+      hardwareReason = `Tier 2 Balanced (Score: ${hardwareScore}, ${hardwareConcurrency} cores, mobile: ${isMobile})`;
+    } else {
+      hardwareTier = 'tier-1';
+      hardwareReason = `Tier 1 Budget Device (Score: ${hardwareScore}, low resources or constrained texture size)`;
+    }
+  }
+
+  // 7. Determine Effective Experience Mode and Effective Rendering Tier
+  let effectiveMode: ExperienceMode = '3d';
+  let effectiveTier: PerformanceTier = hardwareTier;
+  let reason = hardwareReason;
+
   if (selectedMode === '2d') {
     effectiveMode = '2d';
-    tier = 'tier-0';
-    reason = 'User explicitly chose 2D mode';
-    return {
-      tier,
-      effectiveMode,
-      selectedMode,
-      isWebGLSupported: webgl.isSupported,
-      isWebGL2: webgl.isWebGL2,
-      isReducedMotion,
-      isSoftwareRenderer: webgl.isSoftwareRenderer,
-      hardwareConcurrency,
-      deviceMemoryGb,
-      maxTextureSize: webgl.maxTextureSize,
-      devicePixelRatio: dpr,
-      isMobile,
-      reason,
-    };
-  }
-
-  // Constraint Check B: Missing WebGL or Software Emulation
-  if (!webgl.isSupported) {
+    effectiveTier = 'tier-0';
+    reason = `User explicitly chose 2D mode (Hardware capability: ${hardwareTier.toUpperCase()})`;
+  } else if (hardwareTier === 'tier-0') {
     effectiveMode = '2d';
-    tier = 'tier-0';
-    reason = 'WebGL is not supported by device/browser';
-    return {
-      tier,
-      effectiveMode,
-      selectedMode,
-      isWebGLSupported: false,
-      isWebGL2: false,
-      isReducedMotion,
-      isSoftwareRenderer: false,
-      hardwareConcurrency,
-      deviceMemoryGb,
-      maxTextureSize: 0,
-      devicePixelRatio: dpr,
-      isMobile,
-      reason,
-    };
-  }
-
-  if (webgl.isSoftwareRenderer) {
-    effectiveMode = '2d';
-    tier = 'tier-0';
-    reason = 'Software-emulated GPU detected (CPU rasterization fallback)';
-    return {
-      tier,
-      effectiveMode,
-      selectedMode,
-      isWebGLSupported: true,
-      isWebGL2: webgl.isWebGL2,
-      isReducedMotion,
-      isSoftwareRenderer: true,
-      hardwareConcurrency,
-      deviceMemoryGb,
-      maxTextureSize: webgl.maxTextureSize,
-      devicePixelRatio: dpr,
-      isMobile,
-      reason,
-    };
-  }
-
-  // Constraint Check C: Reduced Motion Preference
-  if (isReducedMotion && selectedMode !== '3d') {
-    effectiveMode = '2d';
-    tier = 'tier-0';
-    reason = 'prefers-reduced-motion detected (Tier 0 Semantic 2D)';
-    return {
-      tier,
-      effectiveMode,
-      selectedMode,
-      isWebGLSupported: true,
-      isWebGL2: webgl.isWebGL2,
-      isReducedMotion: true,
-      isSoftwareRenderer: false,
-      hardwareConcurrency,
-      deviceMemoryGb,
-      maxTextureSize: webgl.maxTextureSize,
-      devicePixelRatio: dpr,
-      isMobile,
-      reason,
-    };
-  }
-
-  // 7. Multi-Metric Scoring for 3D Performance Tiers
-  effectiveMode = '3d';
-  let hardwareScore = 0;
-
-  // CPU Concurrency Scoring
-  if (hardwareConcurrency >= 8) hardwareScore += 2;
-  else if (hardwareConcurrency >= 4) hardwareScore += 1;
-
-  // Device Memory Scoring (if supported by browser)
-  if (deviceMemoryGb !== undefined) {
-    if (deviceMemoryGb >= 8) hardwareScore += 2;
-    else if (deviceMemoryGb >= 4) hardwareScore += 1;
-    else if (deviceMemoryGb <= 2) hardwareScore -= 1;
-  }
-
-  // GPU Texture Capability Scoring
-  if (webgl.maxTextureSize >= 8192) hardwareScore += 2;
-  else if (webgl.maxTextureSize >= 4096) hardwareScore += 1;
-  else hardwareScore -= 1;
-
-  // WebGL 2.0 Feature Scoring
-  if (webgl.isWebGL2) hardwareScore += 1;
-
-  // Desktop vs Mobile Bonus
-  if (!isMobile) hardwareScore += 1;
-
-  // Assign Tier based on aggregate score
-  if (hardwareScore >= 6) {
-    tier = 'tier-3';
-    reason = `Tier 3 High-Performance (Score: ${hardwareScore}, ${hardwareConcurrency} cores, GPU texture: ${webgl.maxTextureSize}px)`;
-  } else if (hardwareScore >= 3) {
-    tier = 'tier-2';
-    reason = `Tier 2 Balanced (Score: ${hardwareScore}, ${hardwareConcurrency} cores, mobile: ${isMobile})`;
+    effectiveTier = 'tier-0';
+    reason = hardwareReason;
   } else {
-    tier = 'tier-1';
-    reason = `Tier 1 Budget Device (Score: ${hardwareScore}, low resources or constrained texture size)`;
+    effectiveMode = '3d';
+    effectiveTier = hardwareTier;
+    if (isReducedMotion) {
+      reason = `${hardwareReason} [Accessible Static 3D Composition]`;
+    }
   }
 
   return {
-    tier,
+    tier: hardwareTier,
+    effectiveTier,
     effectiveMode,
     selectedMode,
-    isWebGLSupported: true,
+    isWebGLSupported: webgl.isSupported,
     isWebGL2: webgl.isWebGL2,
     isReducedMotion,
-    isSoftwareRenderer: false,
+    isSoftwareRenderer: webgl.isSoftwareRenderer,
     hardwareConcurrency,
     deviceMemoryGb,
     maxTextureSize: webgl.maxTextureSize,

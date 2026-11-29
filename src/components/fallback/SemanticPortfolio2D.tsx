@@ -8,6 +8,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePortfolioStore } from '@/stores/portfolioStore';
 import { useDeviceTier } from '@/hooks/useDeviceTier';
+import { GateEntranceSection } from '@/components/gate/GateEntranceSection';
 import type { 
   ProfileData, 
   SkillItem, 
@@ -142,55 +143,11 @@ export function SemanticPortfolio2D({
       </section>
 
       {/* Chapter 1: The Entrance (#entrance) */}
-      <section
-        id="entrance"
-        aria-labelledby="entrance-heading"
-        className="flex flex-col gap-8 pt-8 sm:pt-16"
-      >
-        <div className="flex flex-col gap-3">
-          <span className="font-mono text-xs uppercase tracking-widest text-[#ff5c00]">
-            Chapter 01 // The Entrance
-          </span>
-          <h1
-            id="entrance-heading"
-            className="font-display text-4xl sm:text-6xl md:text-7xl font-bold leading-tight text-[#f4ede4] tracking-tight max-w-4xl"
-          >
-            {siteConfig.heroTitle}
-          </h1>
-          <p className="font-mono text-sm sm:text-base text-[#f59e0b] font-medium tracking-wide">
-            {profile.title}
-          </p>
-        </div>
-
-        <p className="text-lg sm:text-xl text-[#9ca3af] max-w-3xl leading-relaxed">
-          {profile.headline}
-        </p>
-
-        <blockquote className="border-l-2 border-[#ff5c00] pl-4 italic text-[#f4ede4] font-mono text-sm sm:text-base max-w-2xl bg-[#111116]/30 py-2">
-          &ldquo;{profile.engineeringPhilosophy}&rdquo;
-        </blockquote>
-
-        <div className="flex flex-wrap items-center gap-4 pt-4 font-mono text-xs">
-          <a
-            href="#projects"
-            className="px-5 py-2.5 rounded bg-[#ff5c00] text-white font-medium hover:bg-[#e05200] transition-colors shadow-[0_0_12px_rgba(255,92,0,0.25)]"
-          >
-            Explore Projects ({projects.length}) ↓
-          </a>
-          <a
-            href="#knowledge"
-            className="px-5 py-2.5 rounded border border-[#26262e] bg-[#111116] text-[#f4ede4] hover:border-[#ff5c00] transition-colors"
-          >
-            Competency Matrix ↓
-          </a>
-          <Link
-            href="/resume"
-            className="px-5 py-2.5 rounded border border-[#26262e] bg-[#111116] text-[#f59e0b] hover:border-[#f59e0b] transition-colors"
-          >
-            Printable Resume (CV) →
-          </Link>
-        </div>
-      </section>
+      <GateEntranceSection
+        profile={profile}
+        siteConfig={siteConfig}
+        projectsCount={projects.length}
+      />
 
       {/* Chapter 2: The Origin (#origin) */}
       <section

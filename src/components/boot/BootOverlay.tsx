@@ -26,13 +26,14 @@ export function BootOverlay({ onBootDismissed }: BootOverlayProps) {
     if (isDismissing) return;
     setIsDismissing(true);
 
-    // Fade out over 500ms then unmount completely
+    // Fade out over 500ms (or instant if reduced-motion) then unmount completely
+    const fadeDuration = profile.isReducedMotion ? 0 : 500;
     setTimeout(() => {
       setBootComplete(true);
       setIsMounted(false);
       onBootDismissed?.();
-    }, 500);
-  }, [isDismissing, setBootComplete, onBootDismissed]);
+    }, fadeDuration);
+  }, [isDismissing, profile.isReducedMotion, setBootComplete, onBootDismissed]);
 
   // Keyboard shortcut listener: ESC or Enter immediately skips
   useEffect(() => {
@@ -46,17 +47,6 @@ export function BootOverlay({ onBootDismissed }: BootOverlayProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleDismiss]);
 
-  // Auto-advance if reduced-motion is requested or if already complete
-  useEffect(() => {
-    if (profile.isReducedMotion) {
-      // Instantly ready without animation delay
-      const timer = setTimeout(() => {
-        handleDismiss();
-      }, 300);
-      return () => clearTimeout(timer);
-    }
-  }, [profile.isReducedMotion, handleDismiss]);
-
   if (!isMounted || isBootComplete) {
     return null;
   }
@@ -66,9 +56,9 @@ export function BootOverlay({ onBootDismissed }: BootOverlayProps) {
       role="region"
       aria-label="System Initialization Overlay"
       aria-live="polite"
-      className={`fixed inset-0 z-50 flex flex-col justify-between p-6 sm:p-10 bg-[#070709] text-[#f4ede4] transition-opacity duration-500 ease-out ${
-        isDismissing ? 'opacity-0 pointer-events-none' : 'opacity-100'
-      }`}
+      className={`fixed inset-0 z-50 flex flex-col justify-between p-6 sm:p-10 bg-[#070709] text-[#f4ede4] transition-opacity ${profile.isReducedMotion ? 'duration-0' : 'duration-500 ease-out'
+        } ${isDismissing ? 'opacity-0 pointer-events-none' : 'opacity-100'
+        }`}
     >
       {/* 1. Top Telemetry Header */}
       <header className="w-full flex items-center justify-between border-b border-[#26262e] pb-4 font-mono text-xs">

@@ -20,12 +20,14 @@ const DynamicCanvasContainer = dynamic(
 export function LazyCanvas() {
   const experienceMode = usePortfolioStore((s) => s.experienceMode);
   const isWebGLSupported = usePortfolioStore((s) => s.isWebGLSupported);
+  const isContextLost = usePortfolioStore((s) => s.isContextLost);
+  const canvasKey = usePortfolioStore((s) => s.canvasKey);
 
-  // If 2D mode is active or WebGL is unsupported, return null immediately
-  // preventing Three.js bundle from downloading or initializing.
-  if (experienceMode !== '3d' || !isWebGLSupported) {
+  // If 2D mode is active, WebGL is unsupported, or context is lost, return null
+  // preventing Three.js bundle from downloading or stale context from rendering.
+  if (experienceMode !== '3d' || !isWebGLSupported || isContextLost) {
     return null;
   }
 
-  return <DynamicCanvasContainer />;
+  return <DynamicCanvasContainer key={canvasKey} />;
 }

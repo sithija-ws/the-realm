@@ -19,6 +19,7 @@ export function useDeviceTier() {
   const [profile, setProfile] = useState<DeviceProfile>(DEFAULT_SSR_PROFILE);
 
   const setPerformanceTier = usePortfolioStore((s) => s.setPerformanceTier);
+  const setEffectiveTier = usePortfolioStore((s) => s.setEffectiveTier);
   const setExperienceMode = usePortfolioStore((s) => s.setExperienceMode);
   const setUserModePreference = usePortfolioStore((s) => s.setUserModePreference);
   const setReducedMotion = usePortfolioStore((s) => s.setReducedMotion);
@@ -28,6 +29,7 @@ export function useDeviceTier() {
     (newProfile: DeviceProfile) => {
       setProfile(newProfile);
       setPerformanceTier(newProfile.tier);
+      setEffectiveTier(newProfile.effectiveTier);
       setExperienceMode(newProfile.effectiveMode);
       setUserModePreference(newProfile.selectedMode);
       setReducedMotion(newProfile.isReducedMotion);
@@ -35,6 +37,7 @@ export function useDeviceTier() {
     },
     [
       setPerformanceTier,
+      setEffectiveTier,
       setExperienceMode,
       setUserModePreference,
       setReducedMotion,

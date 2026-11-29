@@ -9,6 +9,7 @@ import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { usePortfolioStore } from '@/stores/portfolioStore';
+import { scheduleAmbientFrame } from '@/lib/canvas/animationScheduler';
 
 interface AtmosphericParticlesProps {
   particleCount?: number;
@@ -56,8 +57,15 @@ export function AtmosphericParticles({ particleCount }: AtmosphericParticlesProp
   }, [count]);
 
   // Gentle upward animation loop
-  useFrame((_, delta) => {
-    if (isReducedMotion || count === 0 || !pointsRef.current) return;
+  useFrame((state, delta) => {
+    // 1. If scene has 0 particles or points are unmounted, do nothing
+    if (count === 0 || !pointsRef.current) return;
+
+    // 2. Reduced motion leaves particles static at initial positions without scheduling frames
+    if (isReducedMotion) return;
+
+    // 3. Hidden tab suspends particle position calculations entirely
+    if (typeof document !== 'undefined' && document.hidden) return;
 
     const geo = pointsRef.current.geometry;
     const posAttr = geo.attributes.position as THREE.BufferAttribute | undefined;
@@ -76,6 +84,12 @@ export function AtmosphericParticles({ particleCount }: AtmosphericParticlesProp
     }
 
     posAttr.needsUpdate = true;
+
+    // Request next frame under demand rendering for continuous particle drift
+    scheduleAmbientFrame(state.invalidate, {
+      isReducedMotion,
+      hasActiveAnimations: count > 0,
+    });
   });
 
   if (count === 0) return null;
