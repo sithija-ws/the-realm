@@ -249,24 +249,25 @@ CREATE TABLE IF NOT EXISTS public.admin_users (
     created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
 
--- Fast Security Definer Function to check Admin status
--- NOTE: search_path explicitly pinned to public, auth to eliminate search_path hijacking
-CREATE OR REPLACE FUNCTION public.is_admin(user_id UUID)
+-- Identity-Bound Security Definer Function to check Admin status
+-- NOTE: search_path explicitly empty ('') with fully qualified references (public.admin_users, auth.uid)
+-- to eliminate search_path hijacking, arbitrary user ID probing, and administrative enumeration.
+CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS BOOLEAN
 LANGUAGE sql
 SECURITY DEFINER
-SET search_path = public, auth
+SET search_path = ''
 STABLE
 AS $$
     SELECT EXISTS (
         SELECT 1 FROM public.admin_users
-        WHERE auth_user_id = user_id AND role IN ('admin', 'superadmin')
+        WHERE auth_user_id = auth.uid() AND role IN ('admin', 'superadmin')
     );
 $$;
 
 -- Restrict execution permissions: revoke public execution, grant strictly to authenticated and service_role
-REVOKE EXECUTE ON FUNCTION public.is_admin(UUID) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.is_admin(UUID) TO authenticated, service_role;
+REVOKE EXECUTE ON FUNCTION public.is_admin() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated, service_role;
 
 -- ----------------------------------------------------------------------------
 -- 2. Profile Table (Single Row Engineered)
@@ -519,31 +520,31 @@ CREATE POLICY "Public media assets are viewable by everyone"
 -- ----------------------------------------------------------------------------
 
 CREATE POLICY "Admin full access on profiles" 
-    ON public.profiles FOR ALL TO authenticated USING (public.is_admin(auth.uid()));
+    ON public.profiles FOR ALL TO authenticated USING (public.is_admin());
 
 CREATE POLICY "Admin full access on skill_categories" 
-    ON public.skill_categories FOR ALL TO authenticated USING (public.is_admin(auth.uid()));
+    ON public.skill_categories FOR ALL TO authenticated USING (public.is_admin());
 
 CREATE POLICY "Admin full access on skills" 
-    ON public.skills FOR ALL TO authenticated USING (public.is_admin(auth.uid()));
+    ON public.skills FOR ALL TO authenticated USING (public.is_admin());
 
 CREATE POLICY "Admin full access on projects" 
-    ON public.projects FOR ALL TO authenticated USING (public.is_admin(auth.uid()));
+    ON public.projects FOR ALL TO authenticated USING (public.is_admin());
 
 CREATE POLICY "Admin full access on project_skills" 
-    ON public.project_skills FOR ALL TO authenticated USING (public.is_admin(auth.uid()));
+    ON public.project_skills FOR ALL TO authenticated USING (public.is_admin());
 
 CREATE POLICY "Admin full access on engineering_case_studies" 
-    ON public.engineering_case_studies FOR ALL TO authenticated USING (public.is_admin(auth.uid()));
+    ON public.engineering_case_studies FOR ALL TO authenticated USING (public.is_admin());
 
 CREATE POLICY "Admin full access on timeline_entries" 
-    ON public.timeline_entries FOR ALL TO authenticated USING (public.is_admin(auth.uid()));
+    ON public.timeline_entries FOR ALL TO authenticated USING (public.is_admin());
 
 CREATE POLICY "Admin full access on media_assets" 
-    ON public.media_assets FOR ALL TO authenticated USING (public.is_admin(auth.uid()));
+    ON public.media_assets FOR ALL TO authenticated USING (public.is_admin());
 
 CREATE POLICY "Admin full access on site_configuration" 
-    ON public.site_configuration FOR ALL TO authenticated USING (public.is_admin(auth.uid()));
+    ON public.site_configuration FOR ALL TO authenticated USING (public.is_admin());
 
 -- Non-recursive RLS policy on admin_users (prevents circular is_admin recursion)
 CREATE POLICY "Admins can view their own record" 

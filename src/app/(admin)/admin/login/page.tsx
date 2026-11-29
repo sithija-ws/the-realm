@@ -2,34 +2,55 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
 
 export default function AdminLoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setStatusMessage(null);
+    setErrorMessage(null);
+
+    const supabase = createClient();
+    if (!supabase) {
+      setErrorMessage(
+        'Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local.'
+      );
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      // In Phase 0, we verify the form inputs and client readiness
-      if (!email || !password) {
-        setStatusMessage('Email and password credentials are required.');
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error || !data.user) {
+        setErrorMessage(error?.message || 'Authentication failed. Invalid credentials.');
         setIsLoading(false);
         return;
       }
 
-      setStatusMessage('Authenticating with Supabase Auth session engine...');
-      // Full Supabase signInWithPassword will be wired with backend in Phase 9
-      setTimeout(() => {
-        setStatusMessage('Phase 0 Scaffolding: Authentication form ready. Connect Supabase credentials in Phase 9.');
+      // Check admin status before redirecting
+      const { data: isAdmin, error: roleError } = await supabase.rpc('is_admin');
+      if (roleError || !isAdmin) {
+        setErrorMessage('Access denied: You do not possess administrator authorization.');
+        await supabase.auth.signOut();
         setIsLoading(false);
-      }, 600);
+        return;
+      }
+
+      router.push('/admin');
+      router.refresh();
     } catch {
-      setStatusMessage('Authentication service error.');
+      setErrorMessage('Unexpected network or server error during authentication.');
       setIsLoading(false);
     }
   };
@@ -47,9 +68,9 @@ export default function AdminLoginPage() {
           </p>
         </header>
 
-        {statusMessage && (
-          <div className="p-3 rounded border border-[#ff5c00]/30 bg-[#ff5c00]/10 text-xs font-mono text-[#ff5c00] leading-relaxed">
-            {statusMessage}
+        {errorMessage && (
+          <div className="p-3 rounded border border-rose-500/30 bg-rose-500/10 text-xs font-mono text-rose-400 leading-relaxed">
+            {errorMessage}
           </div>
         )}
 
@@ -89,7 +110,7 @@ export default function AdminLoginPage() {
             disabled={isLoading}
             className="w-full py-2.5 mt-2 rounded bg-[#ff5c00] text-white font-medium text-sm hover:bg-[#e05200] disabled:opacity-50 transition-colors"
           >
-            {isLoading ? 'Verifying Session...' : 'Authenticate'}
+            {isLoading ? 'Verifying Credentials...' : 'Authenticate'}
           </button>
         </form>
 

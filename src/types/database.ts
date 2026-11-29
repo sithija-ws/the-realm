@@ -472,7 +472,7 @@ export interface Database {
     };
     Functions: {
       is_admin: {
-        Args: { user_id: string };
+        Args: Record<string, never>;
         Returns: boolean;
       };
     };

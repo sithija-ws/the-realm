@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ message: 'Administrative authentication session required' }, { status: 403 });
       }
 
-      const { data: isAdmin } = await supabase.rpc('is_admin', { user_id: user.id } as never);
+      const { data: isAdmin } = await supabase.rpc('is_admin');
       if (!isAdmin) {
         return NextResponse.json({ message: 'Insufficient administrative privileges' }, { status: 403 });
       }

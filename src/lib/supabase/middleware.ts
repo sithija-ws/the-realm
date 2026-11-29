@@ -53,10 +53,8 @@ export async function updateSession(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
-    // Role verification against database function
-    const { data: isAdmin, error } = await supabase.rpc('is_admin', {
-      user_id: user.id,
-    } as never);
+    // Identity-bound role verification against database function
+    const { data: isAdmin, error } = await supabase.rpc('is_admin');
 
     if (error || !isAdmin) {
       return NextResponse.redirect(new URL('/', request.url));

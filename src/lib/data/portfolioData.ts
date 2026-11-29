@@ -27,19 +27,46 @@ type ADRRow = Database['public']['Tables']['engineering_case_studies']['Row'];
 type SiteConfigRow = Database['public']['Tables']['site_configuration']['Row'];
 
 /**
- * Resilient fetch wrapper with a strict timeout to prevent slow database queries
- * from blocking page renders if the free-tier Supabase project is paused or slow.
+ * In-memory Circuit Breaker:
+ * If a database query fails or times out (e.g., Supabase free-tier project is paused),
+ * subsequent queries immediately return bundled static fallback content for 30 seconds
+ * to prevent 2.5s latency waterfalls on every page navigation.
+ */
+let lastDbFailureTimestamp = 0;
+const DB_FAILURE_COOLDOWN_MS = 30000;
+
+function isCircuitOpen(): boolean {
+  return Date.now() - lastDbFailureTimestamp < DB_FAILURE_COOLDOWN_MS;
+}
+
+function recordDbFailure() {
+  lastDbFailureTimestamp = Date.now();
+}
+
+function recordDbSuccess() {
+  lastDbFailureTimestamp = 0;
+}
+
+/**
+ * Resilient fetch wrapper with unref'd timer and circuit breaker integration.
  */
 async function withTimeout<T>(promiseLike: PromiseLike<T>, timeoutMs: number = 2500): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('DATABASE_TIMEOUT')), timeoutMs);
+    const timer = setTimeout(() => {
+      recordDbFailure();
+      reject(new Error('DATABASE_TIMEOUT'));
+    }, timeoutMs);
+    timer.unref?.();
+
     Promise.resolve(promiseLike).then(
       (res) => {
         clearTimeout(timer);
+        recordDbSuccess();
         resolve(res);
       },
       (err) => {
         clearTimeout(timer);
+        recordDbFailure();
         reject(err);
       }
     );
@@ -50,6 +77,8 @@ async function withTimeout<T>(promiseLike: PromiseLike<T>, timeoutMs: number = 2
  * Get Profile Data with seamless static fallback.
  */
 export async function getProfile(): Promise<ProfileData> {
+  if (isCircuitOpen()) return fallbackProfile;
+
   try {
     const supabase = await createServerClient();
     if (!supabase) return fallbackProfile;
@@ -59,7 +88,10 @@ export async function getProfile(): Promise<ProfileData> {
     );
     const { data, error } = res as { data: ProfileRow | null; error: unknown };
 
-    if (error || !data) return fallbackProfile;
+    if (error || !data) {
+      recordDbFailure();
+      return fallbackProfile;
+    }
 
     return {
       fullName: data.full_name,
@@ -79,7 +111,7 @@ export async function getProfile(): Promise<ProfileData> {
       resumePdfUrl: data.resume_pdf_url ?? fallbackProfile.resumePdfUrl,
     };
   } catch {
-    // Graceful fallback to bundled static profile
+    recordDbFailure();
     return fallbackProfile;
   }
 }
@@ -88,6 +120,8 @@ export async function getProfile(): Promise<ProfileData> {
  * Get Published Skills with seamless static fallback.
  */
 export async function getSkills(): Promise<SkillItem[]> {
+  if (isCircuitOpen()) return fallbackSkills;
+
   try {
     const supabase = await createServerClient();
     if (!supabase) return fallbackSkills;
@@ -100,7 +134,10 @@ export async function getSkills(): Promise<SkillItem[]> {
         .order('display_order', { ascending: true })
     );
 
-    if (res.error || !res.data || res.data.length === 0) return fallbackSkills;
+    if (res.error || !res.data || res.data.length === 0) {
+      recordDbFailure();
+      return fallbackSkills;
+    }
     const rows = res.data as SkillRow[];
 
     return rows.map((s) => ({
@@ -116,6 +153,7 @@ export async function getSkills(): Promise<SkillItem[]> {
       displayOrder: s.display_order,
     }));
   } catch {
+    recordDbFailure();
     return fallbackSkills;
   }
 }
@@ -125,6 +163,8 @@ export async function getSkills(): Promise<SkillItem[]> {
  * NOTE: Draft projects are strictly filtered out; draft privacy is never compromised.
  */
 export async function getProjects(): Promise<ProjectCaseStudy[]> {
+  if (isCircuitOpen()) return fallbackProjects;
+
   try {
     const supabase = await createServerClient();
     if (!supabase) return fallbackProjects;
@@ -137,7 +177,10 @@ export async function getProjects(): Promise<ProjectCaseStudy[]> {
         .order('display_order', { ascending: true })
     );
 
-    if (res.error || !res.data || res.data.length === 0) return fallbackProjects;
+    if (res.error || !res.data || res.data.length === 0) {
+      recordDbFailure();
+      return fallbackProjects;
+    }
     const rows = res.data as ProjectRow[];
 
     return rows.map((p) => ({
@@ -166,6 +209,7 @@ export async function getProjects(): Promise<ProjectCaseStudy[]> {
       displayOrder: p.display_order,
     }));
   } catch {
+    recordDbFailure();
     return fallbackProjects;
   }
 }
@@ -182,6 +226,8 @@ export async function getProjectBySlug(slug: string): Promise<ProjectCaseStudy |
  * Get Published Timeline Entries with static fallback.
  */
 export async function getTimeline(): Promise<TimelineEntry[]> {
+  if (isCircuitOpen()) return fallbackTimeline;
+
   try {
     const supabase = await createServerClient();
     if (!supabase) return fallbackTimeline;
@@ -194,7 +240,10 @@ export async function getTimeline(): Promise<TimelineEntry[]> {
         .order('event_date', { ascending: false })
     );
 
-    if (res.error || !res.data || res.data.length === 0) return fallbackTimeline;
+    if (res.error || !res.data || res.data.length === 0) {
+      recordDbFailure();
+      return fallbackTimeline;
+    }
     const rows = res.data as TimelineRow[];
 
     return rows.map((t) => ({
@@ -210,6 +259,7 @@ export async function getTimeline(): Promise<TimelineEntry[]> {
       isPublished: t.is_published,
     }));
   } catch {
+    recordDbFailure();
     return fallbackTimeline;
   }
 }
@@ -218,6 +268,8 @@ export async function getTimeline(): Promise<TimelineEntry[]> {
  * Get Architecture Decision Records (ADRs) with static fallback.
  */
 export async function getADRs(): Promise<ArchitectureDecisionRecord[]> {
+  if (isCircuitOpen()) return fallbackADRs;
+
   try {
     const supabase = await createServerClient();
     if (!supabase) return fallbackADRs;
@@ -230,7 +282,10 @@ export async function getADRs(): Promise<ArchitectureDecisionRecord[]> {
         .order('display_order', { ascending: true })
     );
 
-    if (res.error || !res.data || res.data.length === 0) return fallbackADRs;
+    if (res.error || !res.data || res.data.length === 0) {
+      recordDbFailure();
+      return fallbackADRs;
+    }
     const rows = res.data as ADRRow[];
 
     return rows.map((a) => ({
@@ -252,6 +307,7 @@ export async function getADRs(): Promise<ArchitectureDecisionRecord[]> {
       isPublished: a.is_published,
     }));
   } catch {
+    recordDbFailure();
     return fallbackADRs;
   }
 }
@@ -260,6 +316,8 @@ export async function getADRs(): Promise<ArchitectureDecisionRecord[]> {
  * Get Site Configuration with static fallback.
  */
 export async function getSiteConfig(): Promise<SiteConfiguration> {
+  if (isCircuitOpen()) return fallbackSiteConfig;
+
   try {
     const supabase = await createServerClient();
     if (!supabase) return fallbackSiteConfig;
@@ -269,7 +327,10 @@ export async function getSiteConfig(): Promise<SiteConfiguration> {
     );
     const { data, error } = res as { data: SiteConfigRow | null; error: unknown };
 
-    if (error || !data) return fallbackSiteConfig;
+    if (error || !data) {
+      recordDbFailure();
+      return fallbackSiteConfig;
+    }
 
     return {
       heroTitle: data.hero_title,
@@ -287,6 +348,7 @@ export async function getSiteConfig(): Promise<SiteConfiguration> {
       is3dEnabledDefault: data.is_3d_enabled_default,
     };
   } catch {
+    recordDbFailure();
     return fallbackSiteConfig;
   }
 }

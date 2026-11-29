@@ -1,7 +1,11 @@
 import Link from 'next/link';
+import { requireAdminSession } from '@/lib/auth/requireAdmin';
 import { getProjects, getSkills, getTimeline, getADRs } from '@/lib/data/portfolioData';
 
 export default async function AdminDashboardPage() {
+  // Independent Server-Side Authorization Boundary
+  await requireAdminSession();
+
   const [projects, skills, timeline, adrs] = await Promise.all([
     getProjects(),
     getSkills(),
