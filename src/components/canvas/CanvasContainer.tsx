@@ -91,6 +91,9 @@ export function CanvasContainer({
       }
     };
 
+    // Synchronize initial scroll progress on mount
+    handleScroll();
+
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
