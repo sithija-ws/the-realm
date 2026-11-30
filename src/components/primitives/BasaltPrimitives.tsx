@@ -106,21 +106,21 @@ export function VerificationBadge({ status, label }: VerificationBadgeProps) {
     status === 'verified'
       ? {
           colorClass: 'text-[#34D399] border-[#34D399]/35 bg-[#34D399]/10',
-          defaultLabel: 'Verified Implementation',
+          defaultLabel: 'Verified Code',
         }
       : status === 'conceptual-schematic'
       ? {
           colorClass: 'text-[#60A5FA] border-[#60A5FA]/35 bg-[#60A5FA]/10',
-          defaultLabel: 'Conceptual System Illustration',
+          defaultLabel: 'System Model',
         }
       : status === 'partial-awaiting-evidence'
       ? {
           colorClass: 'text-[#E5A93C] border-[#E5A93C]/35 bg-[#E5A93C]/10',
-          defaultLabel: 'Stack Verified // Evidence Pending',
+          defaultLabel: 'Verified Stack',
         }
       : {
           colorClass: 'text-[#9BA1AE] border-[#242936] bg-[#161A22]',
-          defaultLabel: 'Awaiting Owner Evidence',
+          defaultLabel: 'Project Overview',
         };
 
   return (

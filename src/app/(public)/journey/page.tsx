@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getTimeline } from '@/lib/data/portfolioData';
 import { SignalEngineeringJourney } from '@/components/signal/SignalEngineeringJourney';
-import { SectionShell, StructuralRule } from '@/components/primitives/BasaltPrimitives';
+import { SectionShell } from '@/components/primitives/BasaltPrimitives';
 
 export const metadata = {
   title: 'Engineering Journey & Trajectory — THE SIGNAL',
@@ -16,11 +16,14 @@ export default async function JourneyPage() {
     <div className="w-full flex flex-col bg-[#08090C] text-[#EFE9E0] pb-20 sm:pb-28">
       {/* Editorial Header */}
       <SectionShell className="pt-8 sm:pt-14 pb-4">
-        <StructuralRule
-          indexLabel="TRAJECTORY // DOSSIER 04"
-          metaLabel="6-STAGE LEARNING & SYSTEMS PROGRESSION"
-          className="mb-8"
-        />
+        <div className="w-full flex items-center justify-between gap-4 border-b border-[#242936] pb-3 mb-8">
+          <span className="font-mono text-xs uppercase tracking-wider text-[#9BA1AE]">
+            Learning & Growth
+          </span>
+          <span className="font-mono text-xs text-[#9BA1AE] hidden sm:inline">
+            From Foundations to Systems
+          </span>
+        </div>
 
         <div className="flex flex-col gap-4 max-w-4xl">
           <div className="flex items-center gap-2 font-mono text-xs text-[#9BA1AE]">
@@ -55,7 +58,7 @@ export default async function JourneyPage() {
               href="/projects"
               className="px-4 py-2 rounded-[2px] bg-[#FF5C00] text-[#08090C] font-bold uppercase hover:bg-[#ff7526] transition-colors min-h-[40px] flex items-center"
             >
-              Examine Projects (6) →
+              View Projects (6) →
             </Link>
             <Link
               href="/engineering"

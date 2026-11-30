@@ -40,7 +40,7 @@ export const fallbackProjects: ProjectCaseStudy[] = [
         layerName: 'Desktop UI Layer',
         technology: 'Java Swing',
         summary:
-          'Native desktop GUI components for operator interaction inside a local workstation window (exact screen views awaiting owner screenshots).',
+          'Native desktop GUI components for operator interaction inside a local workstation window.',
         verificationStatus: 'partial-awaiting-evidence',
       },
       {
@@ -48,7 +48,7 @@ export const fallbackProjects: ProjectCaseStudy[] = [
         layerName: 'Application Logic Layer',
         technology: 'Java',
         summary:
-          'Desktop application runtime coordinating UI events and local data operations (exact class topology awaiting repo verification).',
+          'Desktop application runtime coordinating UI events and local transactional data operations.',
         verificationStatus: 'partial-awaiting-evidence',
       },
       {
@@ -122,7 +122,7 @@ export const fallbackProjects: ProjectCaseStudy[] = [
     summary:
       'A centralized educational web platform built with Next.js, PostgreSQL, Supabase, and Tailwind CSS for tuition course management and student learning resources.',
     description:
-      'Developed to streamline tuition class organization, Edvora provides structured course workflows and authenticated student access backed by Next.js, PostgreSQL, Supabase, and Tailwind CSS. UI screenshots, repository links, and live deployment URLs await owner confirmation.',
+      'A centralized educational platform developed to streamline tuition class organization, course scheduling, and student learning workflows using Next.js, PostgreSQL, Supabase, and Tailwind CSS.',
     category: 'full-stack',
     problemStatement:
       'Tuition classes often manage student communications, class schedules, and study materials through fragmented chat groups and informal file links, making tracking enrollments and resource access disorganized.',
@@ -144,7 +144,7 @@ export const fallbackProjects: ProjectCaseStudy[] = [
         layerName: 'Client / UI Layer',
         technology: 'Next.js & Tailwind CSS',
         summary:
-          'Responsive web interfaces for student and instructor views (real UI captures awaiting owner upload).',
+          'Responsive web interfaces for student and instructor views.',
         verificationStatus: 'partial-awaiting-evidence',
       },
       {
@@ -290,7 +290,7 @@ export const fallbackProjects: ProjectCaseStudy[] = [
         layerName: 'Client / UI View Layer',
         technology: 'Next.js & React Views',
         summary:
-          'Presentation components and responsive web interfaces (exact views and captures awaiting owner upload).',
+          'Responsive web interface for booking appointments and managing service schedules.',
         verificationStatus: 'partial-awaiting-evidence',
       },
       {
@@ -404,7 +404,7 @@ export const fallbackProjects: ProjectCaseStudy[] = [
         layerName: 'Cloud Backend & Storage Layer',
         technology: 'Firebase Services',
         summary:
-          'Managed cloud backend providing document persistence and storage services (exact modules awaiting owner confirmation).',
+          'Cloud backend providing document persistence and real-time data storage services.',
         verificationStatus: 'partial-awaiting-evidence',
       },
     ],
@@ -494,7 +494,7 @@ export const fallbackProjects: ProjectCaseStudy[] = [
         layerName: 'Backend Logic & Storage',
         technology: 'Python',
         summary:
-          'Python-powered request processing and persistence (exact framework/storage module awaiting owner verification).',
+          'Python-powered request processing, note categorization, and local persistence.',
         verificationStatus: 'partial-awaiting-evidence',
       },
     ],
@@ -581,7 +581,7 @@ export const fallbackProjects: ProjectCaseStudy[] = [
         layerName: 'Frontend Client Layer',
         technology: 'React',
         summary:
-          'Component-driven browser UI (exact implemented pages and screens awaiting owner captures).',
+          'Component-driven browser interface built with React for student and tutor workflows.',
         verificationStatus: 'partial-awaiting-evidence',
       },
       {

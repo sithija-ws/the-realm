@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getProjects } from '@/lib/data/portfolioData';
-import { SectionShell, StructuralRule } from '@/components/primitives/BasaltPrimitives';
+import { SectionShell } from '@/components/primitives/BasaltPrimitives';
 import { ProjectDirectoryView } from '@/components/projects/ProjectDirectoryView';
 
 export const metadata = {
@@ -14,11 +14,15 @@ export default async function ProjectsIndexPage() {
 
   return (
     <SectionShell className="pt-8 sm:pt-14 pb-20 sm:pb-28">
-      <StructuralRule
-        indexLabel="PROJECTS // DIRECTORY 02"
-        metaLabel="6 VERIFIED BUILDS + 1 ARCHITECTURE STUDY"
-        className="mb-8"
-      />
+      {/* Editorial Header Rule */}
+      <div className="w-full flex items-center justify-between gap-4 border-b border-[#242936] pb-3 mb-8">
+        <span className="font-mono text-xs uppercase tracking-wider text-[#9BA1AE]">
+          Project Directory
+        </span>
+        <span className="font-mono text-xs text-[#9BA1AE] hidden sm:inline">
+          6 Software Projects & 1 Architecture Study
+        </span>
+      </div>
 
       {/* Editorial Header */}
       <header className="flex flex-col gap-4 mb-10 max-w-4xl">

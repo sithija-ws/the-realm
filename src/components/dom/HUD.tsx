@@ -68,7 +68,7 @@ export function HUD() {
                 THE SIGNAL
               </span>
               <span className="font-mono text-[9px] uppercase tracking-widest text-[#9BA1AE] hidden sm:inline whitespace-nowrap">
-                SITHIJA HIMANTHA // UOK FCT
+                Sithija Himantha
               </span>
             </div>
           </Link>
@@ -85,11 +85,10 @@ export function HUD() {
               <Link
                 key={link.id}
                 href={link.href}
-                className={`px-3 py-1.5 rounded-[2px] transition-all outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C00] min-h-[36px] flex items-center border ${
-                  active
+                className={`px-3 py-1.5 rounded-[2px] transition-all outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C00] min-h-[36px] flex items-center border ${active
                     ? 'text-[#EFE9E0] bg-[#161A22] border-[#FF5C00]/50 font-semibold shadow-[0_0_10px_rgba(255,92,0,0.18)]'
                     : 'text-[#9BA1AE] hover:text-[#EFE9E0] hover:bg-[#161A22]/70 border-transparent hover:border-[#242936]'
-                }`}
+                  }`}
                 aria-current={active ? 'page' : undefined}
               >
                 <span className="text-[10px] text-[#FF5C00] mr-1.5 font-bold">{link.numeral}.</span>
@@ -116,11 +115,10 @@ export function HUD() {
           <button
             type="button"
             onClick={toggleAudio}
-            className={`p-2 rounded-[2px] border border-[#242936] bg-[#101218] text-xs font-mono transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C00] min-w-[36px] min-h-[36px] flex items-center justify-center ${
-              !isAudioMuted
+            className={`p-2 rounded-[2px] border border-[#242936] bg-[#101218] text-xs font-mono transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C00] min-w-[36px] min-h-[36px] flex items-center justify-center ${!isAudioMuted
                 ? 'text-[#FF5C00] border-[#FF5C00]/40 shadow-[0_0_6px_rgba(255,92,0,0.2)]'
                 : 'text-[#9BA1AE] hover:text-[#EFE9E0]'
-            }`}
+              }`}
             aria-label={isAudioMuted ? 'Unmute Ambient Sound' : 'Mute Ambient Sound'}
             title={isAudioMuted ? 'Ambient Audio Muted (Click to Opt-In)' : 'Ambient Audio Active (Click to Mute)'}
           >
@@ -217,11 +215,10 @@ export function HUD() {
                   key={link.id}
                   href={link.href}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className={`py-3 px-4 rounded-[2px] flex items-center justify-between transition-colors min-h-[44px] border ${
-                    active
+                  className={`py-3 px-4 rounded-[2px] flex items-center justify-between transition-colors min-h-[44px] border ${active
                       ? 'text-[#EFE9E0] bg-[#161A22] border-[#FF5C00]/40 font-semibold'
                       : 'text-[#9BA1AE] hover:text-[#EFE9E0] hover:bg-[#161A22] border-transparent'
-                  }`}
+                    }`}
                   aria-current={active ? 'page' : undefined}
                 >
                   <span>{link.label}</span>

@@ -58,11 +58,11 @@ export const fallbackTimeline: TimelineEntry[] = [
     id: 'time-2022-uok-selection',
     category: 'education',
     stageOrder: 4,
-    title: 'A/L Examination & Selection to University of Kelaniya (BICT Hons)',
+    title: 'University of Kelaniya — BICT (Hons)',
     dateDisplay: '2022 — Present',
     eventDate: '2022-08-01',
     description:
-      'Sat for the 2022 G.C.E. A/L examination and was selected for the Bachelor of Information and Communication Technology (Honours) degree at the Faculty of Computing & Technology, University of Kelaniya, specializing in Software Systems.',
+      'Entered the Bachelor of Information and Communication Technology (Honours) program at the Faculty of Computing & Technology, University of Kelaniya, specializing in Software Systems.',
     takeaway:
       'Formal computing studies strengthened theoretical discipline across databases, operating systems, networks, and software engineering.',
     technologiesIntroduced: ['Software Systems', 'DBMS', 'DSA'],
@@ -73,13 +73,13 @@ export const fallbackTimeline: TimelineEntry[] = [
     id: 'time-university-independent-builds',
     category: 'project',
     stageOrder: 5,
-    title: 'University & Independent Software Product Development',
-    dateDisplay: 'University & Independent Builds',
+    title: 'Building Full-Stack & Desktop Software',
+    dateDisplay: 'Recent Projects',
     eventDate: '2024-01-01',
     description:
-      'Progressed from standalone exercises into building complete software products across desktop, web, and mobile platforms—including UnicolourLight Bookshop POS, Edvora, Salon Neo, EcoDrop, NoteVault, and the UOK FCT Tutoring Center Website.',
+      'Progressed from coding exercises to developing real applications across desktop, web, and mobile—including UnicolourLight Bookshop POS, Edvora, Salon Neo, EcoDrop, NoteVault, and the UOK FCT Tutoring Center website.',
     takeaway:
-      'Shipping full applications across Java/SQLite, Next.js/PostgreSQL, React Native/Firebase, Python, and MERN taught practical architectural integration.',
+      'Shipping full applications across Java/SQLite, Next.js/PostgreSQL, React Native/Firebase, Python, and MERN taught practical system integration.',
     technologiesIntroduced: ['Next.js', 'PostgreSQL', 'Supabase', 'React Native', 'Firebase', 'MERN'],
     associatedProjectSlugs: [
       'unicolourlight-bookshop-pos',

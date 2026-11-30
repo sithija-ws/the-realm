@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getSkills, getADRs } from '@/lib/data/portfolioData';
 import { SignalCapabilityMatrix } from '@/components/signal/SignalCapabilityMatrix';
 import { SignalEngineeringDecisions } from '@/components/signal/SignalEngineeringDecisions';
-import { SectionShell, StructuralRule } from '@/components/primitives/BasaltPrimitives';
+import { SectionShell } from '@/components/primitives/BasaltPrimitives';
 
 export const metadata = {
   title: 'Engineering Capabilities & ADRs — THE SIGNAL',
@@ -17,11 +17,14 @@ export default async function EngineeringPage() {
     <div className="w-full flex flex-col bg-[#08090C] text-[#EFE9E0] pb-20 sm:pb-28">
       {/* Editorial Header */}
       <SectionShell className="pt-8 sm:pt-14 pb-4">
-        <StructuralRule
-          indexLabel="ENGINEERING // DOSSIER 03"
-          metaLabel="CAPABILITIES & ARCHITECTURE DECISIONS"
-          className="mb-8"
-        />
+        <div className="w-full flex items-center justify-between gap-4 border-b border-[#242936] pb-3 mb-8">
+          <span className="font-mono text-xs uppercase tracking-wider text-[#9BA1AE]">
+            Engineering & Decisions
+          </span>
+          <span className="font-mono text-xs text-[#9BA1AE] hidden sm:inline">
+            Technical Foundations & Architecture
+          </span>
+        </div>
 
         <div className="flex flex-col gap-4 max-w-4xl">
           <div className="flex items-center gap-2 font-mono text-xs text-[#9BA1AE]">

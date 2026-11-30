@@ -9,7 +9,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import type { ArchitectureDecisionRecord, DecisionGroundingType } from '@/types/content';
-import { SectionShell, StructuralRule, ArchitecturalPlate } from '@/components/primitives/BasaltPrimitives';
+import { SectionShell, ArchitecturalPlate } from '@/components/primitives/BasaltPrimitives';
 
 interface SignalEngineeringDecisionsProps {
   adrs: readonly ArchitectureDecisionRecord[];
@@ -26,11 +26,14 @@ export function SignalEngineeringDecisions({ adrs }: SignalEngineeringDecisionsP
 
   return (
     <SectionShell id="decisions" ariaLabelledBy="decisions-heading" className="py-12 sm:py-16">
-      <StructuralRule
-        indexLabel="DECISIONS // ADR 07"
-        metaLabel="ARCHITECTURE DECISION RECORDS & TRADE-OFFS"
-        className="mb-8"
-      />
+      <div className="w-full flex items-center justify-between gap-4 border-b border-[#242936] pb-3 mb-8">
+        <span className="font-mono text-xs uppercase tracking-wider text-[#9BA1AE]">
+          Architecture Decisions
+        </span>
+        <span className="font-mono text-xs text-[#9BA1AE] hidden sm:inline">
+          Trade-Offs & Technical Rationale
+        </span>
+      </div>
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
         <div>

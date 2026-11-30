@@ -24,11 +24,11 @@ export function InteractiveLayerViewer({ layers }: InteractiveLayerViewerProps) 
   return (
     <ArchitecturalPlate elevated className="p-5 sm:p-6 border border-[#242936] flex flex-col gap-4">
       <div className="flex items-center justify-between border-b border-[#242936] pb-3">
-        <span className="font-mono text-xs uppercase tracking-wider text-[#EFE9E0] font-bold">
-          Interactive Architecture Layers
+        <span className="font-mono text-xs uppercase tracking-wider text-[#EFE9E0] font-semibold">
+          Architecture Layers
         </span>
-        <span className="font-mono text-[10px] text-[#60A5FA] uppercase">
-          Layer Inspector
+        <span className="font-mono text-[10px] text-[#9BA1AE] uppercase">
+          Interactive View
         </span>
       </div>
 
@@ -47,8 +47,8 @@ export function InteractiveLayerViewer({ layers }: InteractiveLayerViewerProps) 
                   : 'bg-[#101218]/60 border-[#242936] text-[#9BA1AE] hover:text-[#EFE9E0] hover:border-[#9BA1AE]'
               }`}
             >
-              <span className="font-mono text-[9px] uppercase tracking-wider opacity-75">
-                Tier 0{idx + 1}
+              <span className="font-mono text-[10px] uppercase tracking-wider opacity-75">
+                Layer {idx + 1}
               </span>
               <span className="font-mono text-xs truncate">{layer.layerName}</span>
             </button>

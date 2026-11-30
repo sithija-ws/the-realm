@@ -5,7 +5,7 @@ export const fallbackProfile: ProfileData = {
   title: 'Undergraduate in Software Systems',
   headline:
     'Software Systems undergraduate at University of Kelaniya (Faculty of Computing & Technology).',
-  bio: 'Software systems undergraduate at the University of Kelaniya focusing on full-stack development, relational databases, and clean architecture. I enjoy understanding how systems work under the hood and building practical, reliable applications.',
+  bio: 'Software systems undergraduate at the University of Kelaniya focusing on full-stack development, mobile app development, relational databases, and clean architecture. I enjoy understanding how systems work under the hood and building practical, reliable applications.',
   engineeringPhilosophy:
     'Understand the fundamentals, write clean and maintainable code, test defensively, and respect the underlying system.',
   education: {

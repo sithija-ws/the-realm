@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getProfile } from '@/lib/data/portfolioData';
-import { SectionShell, StructuralRule } from '@/components/primitives/BasaltPrimitives';
+import { SectionShell } from '@/components/primitives/BasaltPrimitives';
 import { ContactActionsView } from '@/components/contact/ContactActionsView';
 
 export const metadata = {
@@ -14,11 +14,15 @@ export default async function ContactPage() {
 
   return (
     <SectionShell className="pt-8 sm:pt-14 pb-20 sm:pb-28">
-      <StructuralRule
-        indexLabel="COORDINATES // DISPATCH 06"
-        metaLabel="DIRECT COMMUNICATION PROTOCOL"
-        className="mb-8"
-      />
+      {/* Editorial Header Rule */}
+      <div className="w-full flex items-center justify-between gap-4 border-b border-[#242936] pb-3 mb-8">
+        <span className="font-mono text-xs uppercase tracking-wider text-[#9BA1AE]">
+          Direct Contact
+        </span>
+        <span className="font-mono text-xs text-[#9BA1AE] hidden sm:inline">
+          Email & WhatsApp
+        </span>
+      </div>
 
       {/* Editorial Header */}
       <header className="flex flex-col gap-4 mb-10 max-w-4xl">
@@ -31,11 +35,11 @@ export default async function ContactPage() {
         </div>
 
         <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#EFE9E0]">
-          Engineering Coordinates
+          Get in Touch
         </h1>
 
         <p className="text-base sm:text-lg text-[#9BA1AE] leading-relaxed">
-          Direct communication channels for software engineering roles, internships, technical inquiries, and project collaborations. No client-side simulated forms or synthetic mailboxes.
+          Direct communication channels for software engineering roles, internships, technical questions, and project collaborations.
         </p>
       </header>
 

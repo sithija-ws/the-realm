@@ -159,9 +159,9 @@ export function ContactActionsView({ profile }: ContactActionsViewProps) {
 
       {/* Pre-Configured Intent Inquiries */}
       <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-2 border-b border-[#242936] pb-2 font-mono text-xs uppercase text-[#9BA1AE] font-bold tracking-wider">
+        <div className="flex items-center gap-2 border-b border-[#242936] pb-2 font-mono text-xs uppercase text-[#9BA1AE] font-semibold tracking-wider">
           <span>●</span>
-          <span>Pre-Configured Intent Actions (Zero Fake Forms)</span>
+          <span>Quick Inquiries by Topic</span>
         </div>
 
         <div className="flex flex-col gap-3">
@@ -174,13 +174,13 @@ export function ContactActionsView({ profile }: ContactActionsViewProps) {
                 className="p-5 rounded-[2px] bg-[#101218] border border-[#242936] hover:border-[#FF5C00] hover:bg-[#161A22] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 group min-h-[44px]"
               >
                 <div>
-                  <h4 className="font-mono text-sm font-bold text-[#EFE9E0] group-hover:text-[#FF5C00] transition-colors">
+                  <h4 className="font-mono text-sm font-semibold text-[#EFE9E0] group-hover:text-[#FF5C00] transition-colors">
                     {intent.label}
                   </h4>
                   <p className="text-xs text-[#9BA1AE] mt-1">{intent.description}</p>
                 </div>
                 <span className="font-mono text-xs text-[#FF5C00] self-end sm:self-center shrink-0">
-                  Launch Mailer →
+                  Compose Email →
                 </span>
               </a>
             );
@@ -193,14 +193,14 @@ export function ContactActionsView({ profile }: ContactActionsViewProps) {
         {/* Printable Resume */}
         <ArchitecturalPlate elevated className="p-6 border border-[#242936] flex flex-col justify-between gap-4">
           <div className="flex flex-col gap-2">
-            <span className="font-mono text-[10px] uppercase text-[#E5A93C] font-bold">
-              ATS-Optimized Documentation
+            <span className="font-mono text-[10px] uppercase text-[#E5A93C] font-semibold">
+              Curriculum Vitae
             </span>
             <h4 className="font-display text-lg font-bold text-[#EFE9E0]">
-              Printable Curriculum Vitae
+              Printable Resume
             </h4>
             <p className="text-xs text-[#9BA1AE] leading-relaxed">
-              Standardized single-page engineering resume formatted for recruiters, institutional reviewers, and automated ATS parsing.
+              Standard single-page engineering resume formatted for recruiters, hiring managers, and automated applicant tracking systems.
             </p>
           </div>
 
@@ -208,31 +208,31 @@ export function ContactActionsView({ profile }: ContactActionsViewProps) {
             href="/resume"
             className="w-full py-2.5 rounded-[2px] border border-[#E5A93C]/40 bg-[#101218] text-[#E5A93C] hover:border-[#E5A93C] hover:bg-[#E5A93C]/10 font-mono text-xs font-bold uppercase text-center transition-colors min-h-[44px] flex items-center justify-center gap-1.5"
           >
-            <span>View & Print Resume</span>
+            <span>View Resume</span>
             <span>↗</span>
           </Link>
         </ArchitecturalPlate>
 
         {/* 3D Realm Entry */}
-        <ArchitecturalPlate elevated className="p-6 border border-[#242936] border-t-2 border-t-[#FF5C00] flex flex-col justify-between gap-4">
+        <ArchitecturalPlate elevated className="p-6 border border-[#242936] flex flex-col justify-between gap-4">
           <div className="flex flex-col gap-2">
-            <span className="font-mono text-[10px] uppercase text-[#FF5C00] font-bold">
-              Spatial Exploration
+            <span className="font-mono text-[10px] uppercase text-[#FF5C00] font-semibold">
+              Interactive 3D
             </span>
             <h4 className="font-display text-lg font-bold text-[#EFE9E0]">
-              THE REALM // 3D Experience
+              THE REALM
             </h4>
             <p className="text-xs text-[#9BA1AE] leading-relaxed">
-              Explore this portfolio as a playable third-person architectural world built with React Three Fiber, WebGL2, and collision physics.
+              Prefer an interactive experience? Explore this portfolio as a playable third-person architectural world built with React Three Fiber and WebGL2.
             </p>
           </div>
 
           <Link
             href="/explore"
             prefetch={false}
-            className="w-full py-2.5 rounded-[2px] bg-[#FF5C00] text-[#08090C] hover:bg-[#ff7526] font-mono text-xs font-bold uppercase text-center transition-colors min-h-[44px] flex items-center justify-center gap-1.5 shadow-[0_0_16px_rgba(255,92,0,0.25)]"
+            className="w-full py-2.5 rounded-[2px] bg-[#101218] border border-[#FF5C00]/40 text-[#FF5C00] hover:bg-[#FF5C00]/10 hover:border-[#FF5C00] font-mono text-xs font-bold uppercase text-center transition-colors min-h-[44px] flex items-center justify-center gap-1.5"
           >
-            <span>Enter 3D Realm</span>
+            <span>Launch 3D Exploration</span>
             <span>→</span>
           </Link>
         </ArchitecturalPlate>

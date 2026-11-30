@@ -9,7 +9,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import type { SkillItem } from '@/types/content';
-import { SectionShell, StructuralRule, ArchitecturalPlate } from '@/components/primitives/BasaltPrimitives';
+import { SectionShell, ArchitecturalPlate } from '@/components/primitives/BasaltPrimitives';
 
 interface SignalCapabilityMatrixProps {
   skills: readonly SkillItem[];
@@ -26,11 +26,14 @@ export function SignalCapabilityMatrix({ skills }: SignalCapabilityMatrixProps) 
 
   return (
     <SectionShell id="capabilities" ariaLabelledBy="capabilities-heading" className="py-12 sm:py-16">
-      <StructuralRule
-        indexLabel="CAPABILITIES // MATRIX 05"
-        metaLabel="THREE-TIER HONESTY PROTOCOL"
-        className="mb-8"
-      />
+      <div className="w-full flex items-center justify-between gap-4 border-b border-[#242936] pb-3 mb-8">
+        <span className="font-mono text-xs uppercase tracking-wider text-[#9BA1AE]">
+          Technical Capabilities
+        </span>
+        <span className="font-mono text-xs text-[#9BA1AE] hidden sm:inline">
+          Hands-on Code & Academic Foundations
+        </span>
+      </div>
 
       <div className="flex flex-col gap-3 mb-10">
         <h2
@@ -40,7 +43,7 @@ export function SignalCapabilityMatrix({ skills }: SignalCapabilityMatrixProps) 
           Engineering Capabilities Matrix
         </h2>
         <p className="font-mono text-sm text-[#9BA1AE] max-w-[72ch] leading-relaxed">
-          Transparent, three-tier classification of technical competencies. Applied tools are backed by shipped code, foundational principles by undergraduate computing curricula, and active explorations by ongoing architecture research.
+          A clear breakdown of technical competencies. Applied tools are backed by working code in real projects, foundational principles by undergraduate computing curricula, and active topics by ongoing exploration and learning.
         </p>
       </div>
 
@@ -50,11 +53,11 @@ export function SignalCapabilityMatrix({ skills }: SignalCapabilityMatrixProps) 
         <ArchitecturalPlate elevated className="p-6 flex flex-col gap-5 border border-[#242936] border-t-2 border-t-[#FF5C00]">
           <div className="flex items-center justify-between border-b border-[#242936] pb-3">
             <div>
-              <span className="font-mono text-[10px] text-[#FF5C00] uppercase font-bold tracking-wider block">
-                Tier 01 // Backed by Code
+              <span className="font-mono text-[10px] text-[#FF5C00] uppercase font-semibold tracking-wider block">
+                Applied in Projects
               </span>
               <h3 className="font-display text-lg font-bold text-[#EFE9E0]">
-                Applied in Projects
+                Shipped Code
               </h3>
             </div>
             <span className="font-mono text-xs text-[#EFE9E0] font-bold px-2 py-0.5 rounded bg-[#101218] border border-[#242936]">
@@ -70,11 +73,10 @@ export function SignalCapabilityMatrix({ skills }: SignalCapabilityMatrixProps) 
                   key={skill.id}
                   type="button"
                   onClick={() => setSelectedSkillSlug(isSelected ? null : skill.slug)}
-                  className={`p-3 rounded-[2px] border text-left transition-all ${
-                    isSelected
-                      ? 'bg-[#101218] border-[#FF5C00] shadow-[0_0_8px_rgba(255,92,0,0.15)]'
-                      : 'bg-[#101218]/80 border-[#242936] hover:border-[#9BA1AE]'
-                  }`}
+                  className={`p-3 rounded-[2px] border text-left transition-all ${isSelected
+                    ? 'bg-[#101218] border-[#FF5C00] shadow-[0_0_8px_rgba(255,92,0,0.15)]'
+                    : 'bg-[#101218]/80 border-[#242936] hover:border-[#9BA1AE]'
+                    }`}
                 >
                   <div className="flex items-center justify-between font-mono text-xs font-semibold text-[#EFE9E0]">
                     <span>{skill.name}</span>
@@ -95,11 +97,11 @@ export function SignalCapabilityMatrix({ skills }: SignalCapabilityMatrixProps) 
         <ArchitecturalPlate elevated className="p-6 flex flex-col gap-5 border border-[#242936] border-t-2 border-t-[#E5A93C]">
           <div className="flex items-center justify-between border-b border-[#242936] pb-3">
             <div>
-              <span className="font-mono text-[10px] text-[#E5A93C] uppercase font-bold tracking-wider block">
-                Tier 02 // University Curricula
+              <span className="font-mono text-[10px] text-[#E5A93C] uppercase font-semibold tracking-wider block">
+                Academic Curriculum
               </span>
               <h3 className="font-display text-lg font-bold text-[#EFE9E0]">
-                Academic Foundations
+                Computing Foundations
               </h3>
             </div>
             <span className="font-mono text-xs text-[#EFE9E0] font-bold px-2 py-0.5 rounded bg-[#101218] border border-[#242936]">
@@ -115,11 +117,10 @@ export function SignalCapabilityMatrix({ skills }: SignalCapabilityMatrixProps) 
                   key={skill.id}
                   type="button"
                   onClick={() => setSelectedSkillSlug(isSelected ? null : skill.slug)}
-                  className={`p-3 rounded-[2px] border text-left transition-all ${
-                    isSelected
-                      ? 'bg-[#101218] border-[#E5A93C] shadow-[0_0_8px_rgba(229,169,60,0.15)]'
-                      : 'bg-[#101218]/80 border-[#242936] hover:border-[#9BA1AE]'
-                  }`}
+                  className={`p-3 rounded-[2px] border text-left transition-all ${isSelected
+                    ? 'bg-[#101218] border-[#E5A93C] shadow-[0_0_8px_rgba(229,169,60,0.15)]'
+                    : 'bg-[#101218]/80 border-[#242936] hover:border-[#9BA1AE]'
+                    }`}
                 >
                   <div className="flex items-center justify-between font-mono text-xs font-semibold text-[#EFE9E0]">
                     <span>{skill.name}</span>
@@ -138,11 +139,11 @@ export function SignalCapabilityMatrix({ skills }: SignalCapabilityMatrixProps) 
         <ArchitecturalPlate elevated className="p-6 flex flex-col gap-5 border border-[#242936] border-t-2 border-t-[#60A5FA]">
           <div className="flex items-center justify-between border-b border-[#242936] pb-3">
             <div>
-              <span className="font-mono text-[10px] text-[#60A5FA] uppercase font-bold tracking-wider block">
-                Tier 03 // Continuous Growth
+              <span className="font-mono text-[10px] text-[#60A5FA] uppercase font-semibold tracking-wider block">
+                Continuous Learning
               </span>
               <h3 className="font-display text-lg font-bold text-[#EFE9E0]">
-                Active Horizons
+                Currently Exploring
               </h3>
             </div>
             <span className="font-mono text-xs text-[#EFE9E0] font-bold px-2 py-0.5 rounded bg-[#101218] border border-[#242936]">
@@ -158,11 +159,10 @@ export function SignalCapabilityMatrix({ skills }: SignalCapabilityMatrixProps) 
                   key={skill.id}
                   type="button"
                   onClick={() => setSelectedSkillSlug(isSelected ? null : skill.slug)}
-                  className={`p-3 rounded-[2px] border text-left transition-all ${
-                    isSelected
-                      ? 'bg-[#101218] border-[#60A5FA] shadow-[0_0_8px_rgba(96,165,250,0.15)]'
-                      : 'bg-[#101218]/80 border-[#242936] hover:border-[#9BA1AE]'
-                  }`}
+                  className={`p-3 rounded-[2px] border text-left transition-all ${isSelected
+                    ? 'bg-[#101218] border-[#60A5FA] shadow-[0_0_8px_rgba(96,165,250,0.15)]'
+                    : 'bg-[#101218]/80 border-[#242936] hover:border-[#9BA1AE]'
+                    }`}
                 >
                   <div className="flex items-center justify-between font-mono text-xs font-semibold text-[#EFE9E0]">
                     <span>{skill.name}</span>

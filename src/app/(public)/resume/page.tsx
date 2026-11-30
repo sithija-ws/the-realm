@@ -35,7 +35,7 @@ export default async function ResumePage() {
             href="/contact"
             className="font-mono text-xs text-[#9BA1AE] hover:text-[#EFE9E0] transition-colors"
           >
-            Contact Coordinates →
+            Get in Touch →
           </Link>
           <PrintButton />
         </div>
@@ -84,15 +84,15 @@ export default async function ResumePage() {
         </div>
       </section>
 
-      {/* Technical Competencies (Three-Tier Honesty Protocol) */}
+      {/* Technical Competencies */}
       <section className="flex flex-col gap-3">
         <h2 className="font-display text-base font-bold uppercase tracking-wider text-[#FF5C00] print:text-black">
-          Technical Competencies (Honesty Protocol)
+          Technical Skills & Competencies
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div className="p-4 rounded-[2px] bg-[#101218] border border-[#242936] print:border-black print:bg-transparent">
             <h3 className="font-mono font-bold text-[#FF5C00] print:text-black mb-1">
-              Applied Competencies (Shipped Projects):
+              Applied in Projects:
             </h3>
             <p className="text-[#9BA1AE] print:text-black leading-relaxed">
               {skills
@@ -103,7 +103,7 @@ export default async function ResumePage() {
           </div>
           <div className="p-4 rounded-[2px] bg-[#101218] border border-[#242936] print:border-black print:bg-transparent">
             <h3 className="font-mono font-bold text-[#E5A93C] print:text-black mb-1">
-              Academic Foundations (University Curricula):
+              Academic Foundations:
             </h3>
             <p className="text-[#9BA1AE] print:text-black leading-relaxed">
               {skills
@@ -118,7 +118,7 @@ export default async function ResumePage() {
       {/* Verified Projects */}
       <section className="flex flex-col gap-4">
         <h2 className="font-display text-base font-bold uppercase tracking-wider text-[#FF5C00] print:text-black">
-          Verified Software Engineering Builds ({primaryProjects.length})
+          Featured Software Projects ({primaryProjects.length})
         </h2>
         <div className="flex flex-col gap-4">
           {primaryProjects.map((proj) => (
@@ -148,7 +148,7 @@ export default async function ResumePage() {
         <span>Sithija Himantha // Faculty of Computing & Technology, University of Kelaniya</span>
         <span className="print:hidden">
           <Link href="/contact" className="text-[#FF5C00] hover:underline">
-            Contact Coordinates →
+            Get in Touch →
           </Link>
         </span>
       </footer>

@@ -8,7 +8,7 @@
 
 import React from 'react';
 import type { TimelineEntry } from '@/types/content';
-import { SectionShell, StructuralRule, ArchitecturalPlate } from '@/components/primitives/BasaltPrimitives';
+import { SectionShell, ArchitecturalPlate } from '@/components/primitives/BasaltPrimitives';
 
 interface SignalEngineeringJourneyProps {
   timeline: readonly TimelineEntry[];
@@ -19,11 +19,14 @@ export function SignalEngineeringJourney({ timeline }: SignalEngineeringJourneyP
 
   return (
     <SectionShell id="journey" ariaLabelledBy="journey-heading" className="py-12 sm:py-16">
-      <StructuralRule
-        indexLabel="PROGRESSION // TRAJECTORY 06"
-        metaLabel="6-STAGE AUTHENTIC LEARNING CHRONOLOGY"
-        className="mb-8"
-      />
+      <div className="w-full flex items-center justify-between gap-4 border-b border-[#242936] pb-3 mb-8">
+        <span className="font-mono text-xs uppercase tracking-wider text-[#9BA1AE]">
+          Progression Milestones
+        </span>
+        <span className="font-mono text-xs text-[#9BA1AE] hidden sm:inline">
+          Continuous Development
+        </span>
+      </div>
 
       <div className="flex flex-col gap-3 mb-12">
         <h2
@@ -52,15 +55,15 @@ export function SignalEngineeringJourney({ timeline }: SignalEngineeringJourneyP
               {/* Top Meta Row */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#242936] pb-3">
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-xs font-bold text-[#FF5C00]">
-                    STAGE 0{stage.stageOrder || idx + 1}
+                  <span className="font-mono text-xs font-semibold text-[#FF5C00]">
+                    Milestone {stage.stageOrder || idx + 1}
                   </span>
                   <span className="font-mono text-xs text-[#E5A93C] uppercase px-2 py-0.5 rounded-[2px] bg-[#E5A93C]/10 border border-[#E5A93C]/30">
                     {stage.dateDisplay}
                   </span>
                 </div>
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[#9BA1AE]">
-                  Category: {stage.category}
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[#9BA1AE] capitalize">
+                  {stage.category}
                 </span>
               </div>
 
@@ -78,7 +81,7 @@ export function SignalEngineeringJourney({ timeline }: SignalEngineeringJourneyP
               {stage.takeaway && (
                 <div className="p-3.5 rounded-[2px] bg-[#101218] border-l-2 border-[#34D399] border-y border-r border-[#242936] text-xs font-mono">
                   <span className="text-[#34D399] font-bold block mb-1">
-                    Key Technical Takeaway:
+                    Key Learning:
                   </span>
                   <p className="text-[#EFE9E0] italic leading-relaxed">
                     &ldquo;{stage.takeaway}&rdquo;
@@ -104,7 +107,7 @@ export function SignalEngineeringJourney({ timeline }: SignalEngineeringJourneyP
 
                 {stage.associatedProjectSlugs && stage.associatedProjectSlugs.length > 0 && (
                   <div className="flex items-center gap-2 text-[11px] text-[#FF5C00]">
-                    <span>Linked Builds:</span>
+                    <span>Related Projects:</span>
                     <span className="text-[#EFE9E0] font-bold">
                       {stage.associatedProjectSlugs.length}
                     </span>
