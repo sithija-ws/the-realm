@@ -85,6 +85,9 @@ export interface ProfileData {
     specialization: string;
   };
   contactEmail: string;
+  whatsappNumber?: string;
+  whatsappUrl?: string;
+  portraitUrl?: string;
   githubUrl?: string;
   linkedinUrl?: string;
   location?: string;
@@ -219,6 +222,9 @@ export interface SiteConfiguration {
   seoDescription: string;
   ogImageUrl?: string;
   contactEmail: string;
+  whatsappNumber?: string;
+  whatsappUrl?: string;
+  portraitUrl?: string;
   githubUrl?: string;
   linkedinUrl?: string;
   is3dEnabledDefault: boolean;

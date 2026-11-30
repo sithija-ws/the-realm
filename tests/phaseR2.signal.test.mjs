@@ -1,11 +1,14 @@
 // ==============================================================================
-// THE SIGNAL — Phase R2 Verification Test Suite
+// THE SIGNAL — Multi-Page Architecture & Identity Verification Test Suite
 // Verifies:
-// 1. Zero 3D dependencies in public routes (0 kB Three.js / R3F / Drei).
-// 2. Complete 6-project ledger + 1 architecture study classification.
-// 3. Interactive architecture layer presence across all 4 flagship systems.
-// 4. Honest contact coordinates & strict zero fake form protocol.
-// 5. Basalt Workbench design token usage & WCAG 2.2 touch target compliance.
+// 1. Zero 3D dependencies across all multi-page routes and components (0 kB Three.js).
+// 2. Personal identity accuracy: Sithija Himantha, UoK FCT, sithija.ws@gmail.com, WhatsApp.
+// 3. Portrait image presence: public/images/portrait.jpg exists.
+// 4. Multi-page routing: /, /projects, /projects/[slug], /engineering, /journey, /resume, /contact.
+// 5. Complete 6-project ledger + 1 architecture study classification.
+// 6. Interactive architecture layers on all 4 flagship systems.
+// 7. Strict zero fake form protocol on contact page and contact components.
+// 8. HUD navigation and WCAG 2.2 touch target compliance.
 // ==============================================================================
 
 import test from 'node:test';
@@ -18,23 +21,24 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 
-test('Phase R2: Zero 3D dependencies in public components and routes', () => {
+test('Multi-Page THE SIGNAL: Zero 3D dependencies in public routes and components', () => {
   const publicFilesToCheck = [
     'src/app/(public)/page.tsx',
     'src/app/(public)/layout.tsx',
     'src/app/(public)/projects/page.tsx',
     'src/app/(public)/projects/[slug]/page.tsx',
+    'src/app/(public)/engineering/page.tsx',
+    'src/app/(public)/journey/page.tsx',
+    'src/app/(public)/resume/page.tsx',
+    'src/app/(public)/contact/page.tsx',
     'src/components/dom/HUD.tsx',
-    'src/components/signal/SignalHero.tsx',
-    'src/components/signal/SignalProjectLedger.tsx',
-    'src/components/signal/SignalFlagshipCaseStudies.tsx',
-    'src/components/signal/SignalFocusedBuilds.tsx',
+    'src/components/signal/SignalOverviewPage.tsx',
+    'src/components/projects/ProjectDirectoryView.tsx',
+    'src/components/projects/InteractiveLayerViewer.tsx',
+    'src/components/contact/ContactActionsView.tsx',
     'src/components/signal/SignalCapabilityMatrix.tsx',
     'src/components/signal/SignalEngineeringJourney.tsx',
     'src/components/signal/SignalEngineeringDecisions.tsx',
-    'src/components/signal/SignalContactSection.tsx',
-    'src/components/signal/SignalPortfolio.tsx',
-    'src/components/projects/InteractiveLayerViewer.tsx',
   ];
 
   const forbiddenImportPatterns = [
@@ -58,7 +62,29 @@ test('Phase R2: Zero 3D dependencies in public components and routes', () => {
   }
 });
 
-test('Phase R2: Project catalog classification & ledger integrity', async () => {
+test('Multi-Page THE SIGNAL: Personal identity, portrait asset and contact coordinates', async () => {
+  const { fallbackProfile } = await import('../src/content/profile.ts');
+
+  // Name & academic credentials
+  assert.equal(fallbackProfile.fullName, 'Sithija Himantha');
+  assert.equal(fallbackProfile.education.institution, 'University of Kelaniya');
+  assert.equal(fallbackProfile.education.degree, 'BICT (Hons), Faculty of Computing & Technology');
+  assert.equal(fallbackProfile.education.specialization, 'Software Systems');
+
+  // Verified coordinates
+  assert.equal(fallbackProfile.contactEmail, 'sithija.ws@gmail.com');
+  assert.equal(fallbackProfile.whatsappNumber, '0787494303');
+  assert.equal(fallbackProfile.whatsappUrl, 'https://wa.me/94787494303');
+
+  // Portrait asset
+  assert.equal(fallbackProfile.portraitUrl, '/images/portrait.jpg');
+  const portraitPath = path.join(rootDir, 'public/images/portrait.jpg');
+  assert.ok(fs.existsSync(portraitPath), 'Portrait photo must exist at public/images/portrait.jpg');
+  const stat = fs.statSync(portraitPath);
+  assert.ok(stat.size > 10000, 'Portrait image must be a valid non-empty image');
+});
+
+test('Multi-Page THE SIGNAL: Project catalog classification & ledger integrity', async () => {
   const { fallbackProjects } = await import('../src/content/projects.ts');
   const {
     getPrimarySoftwareProjects,
@@ -96,7 +122,7 @@ test('Phase R2: Project catalog classification & ledger integrity', async () => 
   assert.equal(studies[0].slug, 'the-realm-portfolio');
 });
 
-test('Phase R2: Zone C Flagships have 3-tier interactive architecture layers', async () => {
+test('Multi-Page THE SIGNAL: Flagships have 3-tier interactive architecture layers', async () => {
   const { fallbackProjects } = await import('../src/content/projects.ts');
   const flagships = fallbackProjects.filter((p) => p.classification === 'flagship');
 
@@ -121,42 +147,46 @@ test('Phase R2: Zone C Flagships have 3-tier interactive architecture layers', a
   }
 });
 
-test('Phase R2: Strict Zero Fake Form Protocol in Contact Section', () => {
+test('Multi-Page THE SIGNAL: Strict Zero Fake Form Protocol in Contact Views', () => {
   const contactFilePath = path.join(
     rootDir,
-    'src/components/signal/SignalContactSection.tsx'
+    'src/components/contact/ContactActionsView.tsx'
   );
   const content = fs.readFileSync(contactFilePath, 'utf8');
 
   // Must NOT contain simulated HTML forms
-  assert.ok(!/<form/i.test(content), 'SignalContactSection must NOT contain a <form> element');
-  assert.ok(!/<input/i.test(content), 'SignalContactSection must NOT contain <input> elements');
-  assert.ok(!/<textarea/i.test(content), 'SignalContactSection must NOT contain <textarea> elements');
+  assert.ok(!/<form/i.test(content), 'ContactActionsView must NOT contain a <form> element');
+  assert.ok(!/<input/i.test(content), 'ContactActionsView must NOT contain <input> elements');
+  assert.ok(!/<textarea/i.test(content), 'ContactActionsView must NOT contain <textarea> elements');
   assert.ok(
     !/simulate|dispatchInquiry|isSending|setSent/i.test(content),
-    'SignalContactSection must NOT simulate client-side form dispatch'
+    'ContactActionsView must NOT simulate client-side form dispatch'
   );
 
-  // Must contain verified email and intent mailto links
+  // Must contain verified email, whatsapp, and intent mailto links
   assert.ok(
-    content.includes('inquiries.softwaresystems@gmail.com'),
-    'Must include verified inquiries email address'
+    content.includes('sithija.ws@gmail.com'),
+    'Must include verified email address'
   );
   assert.ok(
-    content.includes('Internship / Junior Role'),
+    content.includes('wa.me/94787494303'),
+    'Must include verified WhatsApp link'
+  );
+  assert.ok(
+    content.includes('Internship / Junior Role Inquiry'),
     'Must provide Internship intent action pill'
   );
   assert.ok(
-    content.includes('Software Collaboration'),
+    content.includes('Software Project Collaboration'),
     'Must provide Collaboration intent action pill'
   );
   assert.ok(
-    content.includes('Technical Inquiry'),
-    'Must provide Technical Inquiry intent action pill'
+    content.includes('Technical Systems Inquiry'),
+    'Must provide Technical Systems Inquiry intent action pill'
   );
 });
 
-test('Phase R2: HUD navigation and accessibility compliance', () => {
+test('Multi-Page THE SIGNAL: HUD navigation across all 6 dedicated pages', () => {
   const hudPath = path.join(rootDir, 'src/components/dom/HUD.tsx');
   const content = fs.readFileSync(hudPath, 'utf8');
 
@@ -166,15 +196,20 @@ test('Phase R2: HUD navigation and accessibility compliance', () => {
     'HUD must NOT have conflicting PORTFOLIO (2D) badge'
   );
 
-  // Must provide direct waypoint links
-  assert.ok(content.includes('/#projects'), 'HUD must link to /#projects');
-  assert.ok(content.includes('/#ledger'), 'HUD must link to /#ledger');
-  assert.ok(content.includes('/#capabilities'), 'HUD must link to /#capabilities');
-  assert.ok(content.includes('/#journey'), 'HUD must link to /#journey');
-  assert.ok(content.includes('/#decisions'), 'HUD must link to /#decisions');
-  assert.ok(content.includes('/#contact'), 'HUD must link to /#contact');
+  // Must provide direct multi-page route links
+  assert.ok(content.includes('href: "/"') || content.includes("href: '/'"), 'HUD must link to /');
+  assert.ok(content.includes('/projects'), 'HUD must link to /projects');
+  assert.ok(content.includes('/engineering'), 'HUD must link to /engineering');
+  assert.ok(content.includes('/journey'), 'HUD must link to /journey');
   assert.ok(content.includes('/resume'), 'HUD must link to /resume');
+  assert.ok(content.includes('/contact'), 'HUD must link to /contact');
   assert.ok(content.includes('/explore'), 'HUD must link to /explore');
+
+  // Must support aria-current for active page indication
+  assert.ok(
+    content.includes('aria-current={active ? \'page\' : undefined}'),
+    'HUD must set aria-current="page" on active route'
+  );
 
   // Must enforce >= 44px minimum touch targets on interactive controls
   assert.ok(

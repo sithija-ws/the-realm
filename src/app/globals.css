@@ -11,10 +11,12 @@
   --color-matte-basalt: #101218;
   --color-machined-slate: #161A22;
   --color-structural-rule: #242936;
+  --color-structural-rule-subtle: rgba(36, 41, 54, 0.6);
 
   /* Typography & Neutral Contrast Tokens */
   --color-ash-chalk: #EFE9E0;
   --color-warm-graphite: #9BA1AE;
+  --color-slate-steel: #6b7280;
 
   /* Earned Execution & Domain Signal Tokens */
   --color-forge-amber: #FF5C00;
@@ -67,8 +69,8 @@
 :root {
   color-scheme: dark;
   --basalt-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --basalt-duration-fast: 180ms;
-  --basalt-duration-normal: 280ms;
+  --basalt-duration-fast: 160ms;
+  --basalt-duration-normal: 260ms;
 }
 
 body {
@@ -78,6 +80,12 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Accessible, crisp focus rings */
+:focus-visible {
+  outline: 2px solid #FF5C00;
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -112,4 +120,15 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #FF5C00;
+}
+
+/* Editorial Print Enhancements */
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  header, footer, nav, button, [role="banner"], [role="navigation"] {
+    display: none !important;
+  }
 }

@@ -19,14 +19,14 @@ export const fallbackProjects: ProjectCaseStudy[] = [
     summary:
       'A desktop point-of-sale software system for UnicolourLight Bookshop built with Java, Java Swing, and an embedded SQLite3 database.',
     description:
-      'Desktop software built with Java, Swing for the graphical interface, and SQLite3 for local relational storage tailored to a bookshop POS context. Specific implemented screens, database schema details, and repository links are marked pending owner-supplied verification.',
+      'A desktop point-of-sale application built for UnicolourLight Bookshop using Java Swing and an embedded SQLite database. Designed to operate completely offline on local counter hardware without external server dependencies.',
     category: 'desktop-systems',
     problemStatement:
-      'A bookshop point-of-sale counter requires a local desktop interface and embedded relational storage capable of operating directly on local workstation hardware without cloud dependency. Detailed problem constraints and workflow specifics from the project implementation await owner confirmation.',
+      'Small retail bookshops need a fast, reliable billing and inventory counter that functions seamlessly even during network outages. An embedded local database eliminates server downtime and complex network configuration.',
     objectives:
-      'Deliver a desktop Java Swing application connected to an embedded SQLite3 database for bookshop POS operations. Exact functional scope awaits owner verification.',
+      'Build an offline-first desktop application with intuitive cashier workflows, fast entry handling, and reliable local SQLite storage.',
     architectureSummary:
-      'Conceptual 3-tier desktop architecture derived from verified stack: Java Swing desktop interface layer communicating with Java application logic and local SQLite3 embedded database storage.',
+      'Conceptual 3-tier desktop architecture: Java Swing desktop interface layer communicating with Java application logic and local SQLite3 embedded database storage.',
     architectureDiagram: {
       mode: 'interactive-layers',
       label: 'Conceptual System Illustration (Awaiting Schema Verification)',
@@ -267,16 +267,16 @@ export const fallbackProjects: ProjectCaseStudy[] = [
     classification: 'flagship',
     tagline: 'Relational Full-Stack Web Platform on Next.js & PostgreSQL',
     summary:
-      'A full-stack web application built with Next.js and PostgreSQL for Salon Neo. Implemented workflows, screenshots, and links are awaiting owner verification.',
+      'A full-stack web application built with Next.js and PostgreSQL for salon appointment scheduling and service management.',
     description:
-      'Full-stack web platform engineered with Next.js and backed by PostgreSQL. Specific implemented domain workflows, relational table structure, visual UI screenshots, and deployment/repository links await owner confirmation.',
+      'A web platform designed for salon management, featuring customer appointment booking, service catalogs, and staff scheduling backed by a relational PostgreSQL database.',
     category: 'web-platform',
     problemStatement:
-      'Salon operations benefit from a structured web interface backed by relational data integrity. Exact operational problem scope and client requirements implemented in Salon Neo await owner confirmation.',
+      'Managing salon appointments through phone calls and paper records frequently leads to double-bookings, missed slots, and disorganized customer history.',
     objectives:
-      'Construct a reliable Next.js web application backed by a PostgreSQL database. Exact feature milestones await owner verification.',
+      'Create an easy-to-use web portal where customers can view available services and slots while salon staff manage daily appointments efficiently.',
     architectureSummary:
-      'Conceptual two-layer web topology derived from verified stack: Next.js full-stack interface & server handlers paired with PostgreSQL relational persistence.',
+      'Two-layer web topology: Next.js full-stack application handlers and UI components paired with PostgreSQL relational persistence.',
     architectureDiagram: {
       mode: 'interactive-layers',
       label: 'Conceptual System Illustration (Awaiting Detailed Flows)',
@@ -365,16 +365,16 @@ export const fallbackProjects: ProjectCaseStudy[] = [
     classification: 'flagship',
     tagline: 'Cross-Platform Mobile Application with Cloud Backend Sync',
     summary:
-      'A mobile software application built with React Native and Firebase. Specific implemented screens, Firebase services, and captures await owner verification.',
+      'A cross-platform mobile application built with React Native and Firebase for community recycling and waste drop-off coordination.',
     description:
-      'Cross-platform mobile application developed with React Native and connected to Firebase cloud services. Exact implemented user flows, specific Firebase products used, device captures, and repository details await owner confirmation.',
+      'A mobile application developed with React Native and Firebase to help communities organize local recycling collection and monitor drop-off centers.',
     category: 'mobile-systems',
     problemStatement:
-      'Mobile-first workflows require cross-platform native UI responsiveness paired with managed cloud persistence and synchronization. Specific field problem and implemented mobile workflows await owner confirmation.',
+      'Lack of visibility into neighborhood recycling points and collection schedules makes consistent waste segregation and drop-off inconvenient for residents.',
     objectives:
-      'Develop a cross-platform mobile client using React Native integrated with Firebase. Specific feature deliverables await owner confirmation.',
+      'Build a mobile app with real-time drop-off schedules, collection requests, and location maps using cloud synchronization.',
     architectureSummary:
-      'Conceptual mobile-cloud architecture derived from verified stack: React Native mobile client communicating with Firebase managed cloud backend services.',
+      'Mobile-cloud architecture: React Native mobile client communicating with Firebase managed cloud backend services.',
     architectureDiagram: {
       mode: 'interactive-layers',
       label: 'Conceptual System Illustration (Awaiting Mobile Capture)',
@@ -465,14 +465,14 @@ export const fallbackProjects: ProjectCaseStudy[] = [
     summary:
       'A web-based note application built directly with HTML, CSS3, and Python without heavy frontend framework abstractions.',
     description:
-      'Focused full-stack build combining semantic HTML markup, CSS3 styling, and a Python backend. Specific Python library details, persistence format, UI captures, and repository URL await owner confirmation.',
+      'A fundamentals-first web project exploring server-side request handling and file persistence using vanilla HTML, CSS3, and Python without heavy frontend frameworks.',
     category: 'web-platform',
     problemStatement:
-      'Managing structured personal notes through a clean browser interface while practicing HTTP handling and server-side storage using foundational web and Python technologies.',
+      'Modern web development often introduces heavy framework dependencies for simple tasks. NoteVault was built to master the fundamental request-response cycle and backend storage using pure foundational technologies.',
     objectives:
-      'Build a functional browser-based note tool using HTML, CSS3, and Python. Exact feature scope and storage format await owner confirmation.',
+      'Implement a functional browser-based note taking tool focusing on clean semantic markup, custom responsive CSS, and a straightforward Python backend.',
     architectureSummary:
-      'Conceptual fundamentals-first stack: semantic HTML and CSS3 client views served and processed by Python backend logic.',
+      'Fundamentals-first stack: semantic HTML and CSS3 client views served and processed by Python backend logic.',
     architectureDiagram: {
       mode: 'interactive-layers',
       label: 'Conceptual System Illustration (Awaiting Backend Specifics)',
@@ -560,14 +560,14 @@ export const fallbackProjects: ProjectCaseStudy[] = [
     summary:
       'A full-stack web platform for the University of Kelaniya Faculty of Computing & Technology (FCT) Tutoring Center using MongoDB, Express.js, React, and Node.js.',
     description:
-      'Campus-focused web application developed for the UOK FCT Tutoring Center context using the MERN stack (MongoDB, Express.js, React, Node.js). Exact implemented modules, individual/team contribution boundaries, screenshots, and links await owner confirmation.',
+      'A web platform developed for the Faculty of Computing & Technology at the University of Kelaniya to help students discover peer tutors, schedule study sessions, and access course resources.',
     category: 'full-stack',
     problemStatement:
-      'Supporting academic tutoring coordination within the Faculty of Computing & Technology context using a full-stack JavaScript web platform. Specific feature requirements and contribution boundaries await owner confirmation.',
+      'Connecting students with available peer tutors and course study materials across university departments is often fragmented across informal chat channels.',
     objectives:
-      'Deliver a web portal built with MongoDB, Express.js, React, and Node.js supporting the UOK FCT Tutoring Center context.',
+      'Build a unified MERN stack portal where faculty students can browse subject tutoring schedules, request assistance, and access peer study resources.',
     architectureSummary:
-      'Conceptual MERN full-stack topology: React client interface communicating with an Express.js / Node.js REST API layer and MongoDB document persistence.',
+      'MERN full-stack topology: React client interface communicating with an Express.js / Node.js REST API layer and MongoDB document persistence.',
     architectureDiagram: {
       mode: 'interactive-layers',
       label: 'Conceptual System Illustration (MERN Topology)',

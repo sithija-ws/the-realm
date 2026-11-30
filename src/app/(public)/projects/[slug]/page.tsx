@@ -27,14 +27,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: `${project.title} — Forensic Case Study`,
+    title: `${project.title} — Forensic Case Study | THE SIGNAL`,
     description: project.summary,
   };
 }
 
 export default async function ProjectDetailPage({ params }: Props) {
   const { slug } = await params;
-  const project = await getProjectBySlug(slug);
+  const [project, allProjects] = await Promise.all([
+    getProjectBySlug(slug),
+    getProjects(),
+  ]);
 
   if (!project) {
     notFound();
@@ -42,14 +45,32 @@ export default async function ProjectDetailPage({ params }: Props) {
 
   const isEdvora = slug === 'edvora-learning-platform';
   const isRealm = slug === 'the-realm-portfolio';
+  const otherProjects = allProjects.filter(
+    (p) => p.slug !== slug && p.classification !== 'architecture-study'
+  );
 
   return (
-    <SectionShell className="py-12 sm:py-16">
+    <SectionShell className="pt-8 sm:pt-14 pb-20 sm:pb-28">
       <StructuralRule
         indexLabel={`CASE STUDY // ${project.classification?.toUpperCase() || 'SYSTEM'}`}
         metaLabel={`SLUG: ${project.slug}`}
         className="mb-8"
       />
+
+      {/* Breadcrumb Navigation */}
+      <div className="flex items-center gap-2 font-mono text-xs text-[#9BA1AE] mb-6 flex-wrap">
+        <Link href="/" className="hover:text-[#FF5C00] transition-colors">
+          Home
+        </Link>
+        <span>/</span>
+        <Link href="/projects" className="hover:text-[#FF5C00] transition-colors">
+          Projects
+        </Link>
+        <span>/</span>
+        <span className="text-[#FF5C00] truncate max-w-[240px] sm:max-w-none">
+          {project.title}
+        </span>
+      </div>
 
       {/* Header */}
       <header className="flex flex-col gap-4 mb-12">
@@ -88,6 +109,26 @@ export default async function ProjectDetailPage({ params }: Props) {
           {project.description}
         </p>
       </header>
+
+      {/* Executive Engineering Brief (At-A-Glance Dossier Strip) */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs mb-12">
+        <div className="p-3.5 rounded-[2px] bg-[#101218] border border-[#242936] flex flex-col gap-1">
+          <span className="text-[10px] text-[#FF5C00] uppercase font-bold">Category</span>
+          <span className="text-[#EFE9E0] font-semibold text-xs">{project.category}</span>
+        </div>
+        <div className="p-3.5 rounded-[2px] bg-[#101218] border border-[#242936] flex flex-col gap-1">
+          <span className="text-[10px] text-[#E5A93C] uppercase font-bold">Classification</span>
+          <span className="text-[#EFE9E0] font-semibold text-xs capitalize">{project.classification}</span>
+        </div>
+        <div className="p-3.5 rounded-[2px] bg-[#101218] border border-[#242936] flex flex-col gap-1">
+          <span className="text-[10px] text-[#60A5FA] uppercase font-bold">Publication</span>
+          <span className="text-[#EFE9E0] font-semibold text-xs uppercase">{project.publicationStatus}</span>
+        </div>
+        <div className="p-3.5 rounded-[2px] bg-[#101218] border border-[#242936] flex flex-col gap-1">
+          <span className="text-[10px] text-[#34D399] uppercase font-bold">Verification</span>
+          <span className="text-[#34D399] font-semibold text-xs capitalize">{project.verificationState?.replace(/-/g, ' ') || 'Verified'}</span>
+        </div>
+      </div>
 
       {/* Visual System Topology Diagrams (when present) */}
       {isEdvora && (
@@ -249,14 +290,37 @@ export default async function ProjectDetailPage({ params }: Props) {
         )}
       </div>
 
+      {/* Next / Related Projects Navigation */}
+      <div className="mt-16 pt-8 border-t border-[#242936] flex flex-col gap-4">
+        <div className="font-mono text-xs uppercase tracking-wider text-[#9BA1AE]">
+          Explore Other Verified Software Builds
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs">
+          {otherProjects.slice(0, 3).map((rel) => (
+            <Link
+              key={rel.id}
+              href={`/projects/${rel.slug}`}
+              className="p-3.5 rounded-[2px] bg-[#101218] border border-[#242936] hover:border-[#FF5C00] transition-colors flex flex-col justify-between gap-2 group min-h-[44px]"
+            >
+              <span className="font-bold text-[#EFE9E0] group-hover:text-[#FF5C00] line-clamp-1">
+                {rel.title}
+              </span>
+              <span className="text-[10px] text-[#9BA1AE] uppercase">
+                {rel.category} →
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
+
       {/* Footer Navigation */}
-      <footer className="mt-16 pt-8 border-t border-[#242936] flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs">
+      <footer className="mt-8 pt-6 border-t border-[#242936] flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs">
         <Link
           href="/projects"
           className="text-[#FF5C00] hover:underline flex items-center gap-1.5 min-h-[36px]"
         >
           <span>←</span>
-          <span>Return to All Projects</span>
+          <span>Return to Projects Directory</span>
         </Link>
 
         <div className="flex items-center gap-3">

@@ -1,37 +1,17 @@
-import {
-  getProfile,
-  getSkills,
-  getProjects,
-  getTimeline,
-  getADRs,
-  getSiteConfig,
-} from '@/lib/data/portfolioData';
-import { SignalPortfolio } from '@/components/signal/SignalPortfolio';
+import { getProfile, getProjects } from '@/lib/data/portfolioData';
+import { SignalOverviewPage } from '@/components/signal/SignalOverviewPage';
 
 export const metadata = {
-  title: 'THE SIGNAL — Software Systems Engineering Portfolio',
+  title: 'Sithija Himantha — Software Systems Portfolio | THE SIGNAL',
   description:
-    'Editorial engineering portfolio and system dossier of an undergraduate Software Systems engineer at the University of Kelaniya. Featuring 6 verified software builds and architecture studies.',
+    'Editorial engineering portfolio of Sithija Himantha, an undergraduate Software Systems engineer at the University of Kelaniya, Faculty of Computing & Technology.',
 };
 
 export default async function HomePage() {
-  const [profile, skills, projects, timeline, adrs, siteConfig] = await Promise.all([
+  const [profile, projects] = await Promise.all([
     getProfile(),
-    getSkills(),
     getProjects(),
-    getTimeline(),
-    getADRs(),
-    getSiteConfig(),
   ]);
 
-  return (
-    <SignalPortfolio
-      profile={profile}
-      skills={skills}
-      projects={projects}
-      timeline={timeline}
-      adrs={adrs}
-      siteConfig={siteConfig}
-    />
-  );
+  return <SignalOverviewPage profile={profile} projects={projects} />;
 }
