@@ -1,52 +1,98 @@
 @import "tailwindcss";
 
 @theme {
-  /* Public Cinematic Palette: Obsidian & Forge Amber */
-  --color-obsidian-void: #070709;
+  /* ============================================================================
+     THE REALM — Basalt Workbench Design System (Phase R1 Foundation)
+     Architectural Brutalism × Live Engineering Workbench
+     ============================================================================ */
+
+  /* Core Surface & Structural Tokens */
+  --color-deep-ground: #08090C;
+  --color-matte-basalt: #101218;
+  --color-machined-slate: #161A22;
+  --color-structural-rule: #242936;
+
+  /* Typography & Neutral Contrast Tokens */
+  --color-ash-chalk: #EFE9E0;
+  --color-warm-graphite: #9BA1AE;
+
+  /* Earned Execution & Domain Signal Tokens */
+  --color-forge-amber: #FF5C00;
+  --color-forge-amber-glow: rgba(255, 92, 0, 0.35);
+  --color-solar-brass: #E5A93C;
+  --color-blueprint-oxide: #60A5FA;
+  --color-verdigris: #34D399;
+
+  /* Legacy Public Palette Aliases (Preserved for existing Phase 1–4 routes) */
+  --color-obsidian-void: #08090C;
   --color-obsidian-base: #0c0c10;
-  --color-basalt-surface: #111116;
-  --color-basalt-hover: #191921;
-  --color-slate-border: #26262e;
-  --color-slate-muted: #3f3f4e;
-  
-  --color-forge-amber: #ff5c00;
-  --color-forge-amber-glow: rgba(255, 92, 0, 0.4);
-  --color-solar-gold: #f59e0b;
-  --color-solar-gold-glow: rgba(245, 158, 11, 0.3);
-  
-  --color-ash-white: #f4ede4;
-  --color-ghost-silver: #9ca3af;
+  --color-basalt-surface: #101218;
+  --color-basalt-hover: #161A22;
+  --color-slate-border: #242936;
+  --color-slate-muted: #3f4556;
+
+  --color-solar-gold: #E5A93C;
+  --color-solar-gold-glow: rgba(229, 169, 60, 0.28);
+
+  --color-ash-white: #EFE9E0;
+  --color-ghost-silver: #9BA1AE;
   --color-ghost-muted: #6b7280;
 
   /* Competency Status Tokens */
-  --color-status-applied: #10b981;
-  --color-status-foundational: #38bdf8;
+  --color-status-applied: #34D399;
+  --color-status-foundational: #60A5FA;
   --color-status-exploring: #a855f7;
 
-  /* Dedicated Admin CMS Tokens: Clean Dark Charcoal */
+  /* Dedicated Admin CMS Tokens */
   --color-admin-bg: #0d0d11;
   --color-admin-surface: #14141a;
   --color-admin-surface-hover: #1c1c24;
   --color-admin-border: #22222a;
-  --color-admin-border-active: #ff5c00;
+  --color-admin-border-active: #FF5C00;
 
-  /* Font Families */
+  /* Typography Families */
   --font-display: var(--font-space-grotesk), system-ui, sans-serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), monospace;
+
+  /* Architectural Radius Scale (Sharp, Tactile Craftsmanship) */
+  --radius-architectural: 2px;
+  --radius-plate: 4px;
+
+  /* Editorial Container Width & Rhythm */
+  --spacing-section-y: 5rem;
+  --spacing-gutter: 1.5rem;
 }
 
 :root {
   color-scheme: dark;
+  --basalt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --basalt-duration-fast: 180ms;
+  --basalt-duration-normal: 280ms;
 }
 
 body {
-  background-color: var(--color-obsidian-void);
-  color: var(--color-ash-white);
+  background-color: var(--color-deep-ground);
+  color: var(--color-ash-chalk);
   font-family: var(--font-sans);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --basalt-duration-fast: 0ms;
+    --basalt-duration-normal: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 /* Custom Scrollbar */
@@ -56,14 +102,14 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #070709;
+  background: #08090C;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #26262e;
-  border-radius: 3px;
+  background: #242936;
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #ff5c00;
+  background: #FF5C00;
 }

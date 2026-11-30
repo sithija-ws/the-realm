@@ -6,12 +6,12 @@ import {
   getADRs,
   getSiteConfig,
 } from '@/lib/data/portfolioData';
-import { SemanticPortfolio2D } from '@/components/fallback/SemanticPortfolio2D';
+import { SignalPortfolio } from '@/components/signal/SignalPortfolio';
 
 export const metadata = {
-  title: 'THE REALM — Interactive Cinematic Portfolio',
+  title: 'THE SIGNAL — Software Systems Engineering Portfolio',
   description:
-    'A cinematic, story-driven interactive portfolio presenting real-world software engineering, systems architecture, and distributed system design.',
+    'Editorial engineering portfolio and system dossier of an undergraduate Software Systems engineer at the University of Kelaniya. Featuring 6 verified software builds and architecture studies.',
 };
 
 export default async function HomePage() {
@@ -25,7 +25,7 @@ export default async function HomePage() {
   ]);
 
   return (
-    <SemanticPortfolio2D
+    <SignalPortfolio
       profile={profile}
       skills={skills}
       projects={projects}

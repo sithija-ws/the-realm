@@ -669,9 +669,11 @@ export function SemanticPortfolio2D({
             <div className="flex flex-col gap-2">
               <span className="font-mono text-[#38bdf8] uppercase font-bold">Applied Software Stack</span>
               <p className="text-[#9ca3af]">
-                Next.js, React, TypeScript, Supabase, PostgreSQL, Tailwind CSS, Node.js, Git.
+                Java, Swing, SQLite3, Next.js, React, React Native, TypeScript, PostgreSQL, Supabase, Firebase, Python, MERN, Git.
               </p>
-              <p className="text-[#6b7280]">Real platforms: Edvora, The Realm Architecture.</p>
+              <p className="text-[#6b7280]">
+                Builds: UnicolourLight POS, Edvora, Salon Neo, EcoDrop, NoteVault, UOK FCT Tutoring Center.
+              </p>
             </div>
 
             <div className="flex flex-col gap-2">

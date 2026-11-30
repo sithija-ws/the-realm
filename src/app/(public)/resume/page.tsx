@@ -13,8 +13,8 @@ export default async function ResumePage() {
     <div className="w-full max-w-4xl mx-auto px-6 py-12 flex flex-col gap-10 bg-obsidian-void text-ash-white print:bg-white print:text-black">
       {/* Navigation & Print Action */}
       <div className="flex items-center justify-between border-b border-slate-border pb-4 print:hidden">
-        <Link href="/" className="font-mono text-xs text-forge-amber hover:underline">
-          ← Return to The Realm
+        <Link href="/#identity" className="font-mono text-xs text-forge-amber hover:underline">
+          ← Return to THE SIGNAL
         </Link>
         <div className="flex items-center gap-3">
           <PrintButton />

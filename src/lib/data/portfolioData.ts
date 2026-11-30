@@ -183,31 +183,53 @@ export async function getProjects(): Promise<ProjectCaseStudy[]> {
     }
     const rows = res.data as ProjectRow[];
 
-    return rows.map((p) => ({
-      id: p.id,
-      title: p.title,
-      slug: p.slug,
-      summary: p.summary,
-      description: p.description,
-      category: p.category as ProjectCaseStudy['category'],
-      coverImageUrl: p.cover_image_url ?? undefined,
-      problemStatement: p.problem_statement,
-      objectives: p.objectives,
-      architectureSummary: p.architecture_summary,
-      architectureDiagramUrl: p.architecture_diagram_url ?? undefined,
-      techStack: Array.isArray(p.tech_stack) ? (p.tech_stack as unknown as ProjectCaseStudy['techStack']) : [],
-      challenges: Array.isArray(p.challenges) ? (p.challenges as unknown as ProjectCaseStudy['challenges']) : [],
-      securityPractices: Array.isArray(p.security_practices) ? (p.security_practices as unknown as string[]) : [],
-      testingStrategy: Array.isArray(p.testing_strategy) ? (p.testing_strategy as unknown as ProjectCaseStudy['testingStrategy']) : [],
-      performanceMetrics: Array.isArray(p.performance_metrics) ? (p.performance_metrics as unknown as ProjectCaseStudy['performanceMetrics']) : [],
-      lessonsLearned: Array.isArray(p.lessons_learned) ? (p.lessons_learned as unknown as string[]) : [],
-      futureRoadmap: Array.isArray(p.future_roadmap) ? (p.future_roadmap as unknown as string[]) : [],
-      githubUrl: p.github_url ?? undefined,
-      liveUrl: p.live_url ?? undefined,
-      publicationStatus: p.publication_status as ProjectCaseStudy['publicationStatus'],
-      isFeatured: p.is_featured,
-      displayOrder: p.display_order,
-    }));
+    return rows.map((p) => {
+      const staticMatch = fallbackProjects.find(
+        (fp) => fp.slug === p.slug || fp.id === p.id
+      );
+
+      return {
+        ...staticMatch,
+        id: p.id,
+        title: p.title,
+        slug: p.slug,
+        summary: p.summary,
+        description: p.description,
+        category: p.category as ProjectCaseStudy['category'],
+        coverImageUrl: p.cover_image_url ?? staticMatch?.coverImageUrl ?? undefined,
+        problemStatement: p.problem_statement,
+        objectives: p.objectives,
+        architectureSummary: p.architecture_summary,
+        architectureDiagramUrl:
+          p.architecture_diagram_url ?? staticMatch?.architectureDiagramUrl ?? undefined,
+        techStack: Array.isArray(p.tech_stack)
+          ? (p.tech_stack as unknown as ProjectCaseStudy['techStack'])
+          : staticMatch?.techStack ?? [],
+        challenges: Array.isArray(p.challenges)
+          ? (p.challenges as unknown as ProjectCaseStudy['challenges'])
+          : staticMatch?.challenges ?? [],
+        securityPractices: Array.isArray(p.security_practices)
+          ? (p.security_practices as unknown as string[])
+          : staticMatch?.securityPractices ?? [],
+        testingStrategy: Array.isArray(p.testing_strategy)
+          ? (p.testing_strategy as unknown as ProjectCaseStudy['testingStrategy'])
+          : staticMatch?.testingStrategy ?? [],
+        performanceMetrics: Array.isArray(p.performance_metrics)
+          ? (p.performance_metrics as unknown as ProjectCaseStudy['performanceMetrics'])
+          : staticMatch?.performanceMetrics,
+        lessonsLearned: Array.isArray(p.lessons_learned)
+          ? (p.lessons_learned as unknown as string[])
+          : staticMatch?.lessonsLearned ?? [],
+        futureRoadmap: Array.isArray(p.future_roadmap)
+          ? (p.future_roadmap as unknown as string[])
+          : staticMatch?.futureRoadmap ?? [],
+        githubUrl: p.github_url ?? staticMatch?.githubUrl ?? undefined,
+        liveUrl: p.live_url ?? staticMatch?.liveUrl ?? undefined,
+        publicationStatus: p.publication_status as ProjectCaseStudy['publicationStatus'],
+        isFeatured: p.is_featured,
+        displayOrder: p.display_order,
+      };
+    });
   } catch {
     recordDbFailure();
     return fallbackProjects;

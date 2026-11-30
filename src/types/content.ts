@@ -6,11 +6,70 @@ export type HonestyLevel = 'applied' | 'foundational' | 'exploring';
 
 export type SkillCategory = 'languages' | 'foundations' | 'systems' | 'ai' | 'tools';
 
-export type ProjectCategory = 'system-architecture' | 'full-stack' | 'ai-systems' | 'mobile-systems';
+export type ProjectCategory =
+  | 'system-architecture'
+  | 'full-stack'
+  | 'ai-systems'
+  | 'mobile-systems'
+  | 'desktop-systems'
+  | 'web-platform';
+
+export type ProjectClassification = 'flagship' | 'focused-build' | 'architecture-study';
+
+export type VerificationState =
+  | 'verified'
+  | 'partial-awaiting-evidence'
+  | 'awaiting-owner-evidence';
+
+export type AssetEvidenceStatus =
+  | 'verified-asset'
+  | 'conceptual-schematic'
+  | 'awaiting-owner-capture'
+  | 'not-provided';
+
+export type ProjectScreenshot = {
+  id: string;
+  src?: string;
+  caption: string;
+  alt: string;
+  aspect?: 'landscape' | 'portrait' | 'square';
+  status: AssetEvidenceStatus;
+};
+
+export type ProjectArchitectureLayer = {
+  id: string;
+  layerName: string;
+  technology: string;
+  summary: string;
+  verificationStatus: VerificationState;
+};
+
+export type ProjectDiagramSpec = {
+  mode: 'interactive-layers' | 'conceptual-schematic' | 'verified-topology';
+  label: string;
+  summary: string;
+  svgComponentKey?: 'edvora' | 'realm';
+  status: AssetEvidenceStatus;
+};
+
+export type ProjectExploreStationSpec = {
+  targetSpaceId: 'threshold' | 'foundry' | 'horizon';
+  dioramaStyle:
+    | 'desktop-terminal'
+    | 'tiered-gateway'
+    | 'pavilion-frame'
+    | 'mobile-totem'
+    | 'twin-blade-vault'
+    | 'campus-conduit-ring';
+  accentColor: string;
+  shortHook: string;
+};
 
 export type PublicationStatus = 'draft' | 'published' | 'archived';
 
 export type ADRStatus = 'accepted' | 'superseded' | 're-evaluated';
+
+export type DecisionGroundingType = 'project-grounded' | 'learning-exploration';
 
 export type TimelineCategory = 'education' | 'project' | 'milestone' | 'hurdle' | 'research';
 
@@ -53,15 +112,21 @@ export interface ProjectCaseStudy {
   id: string;
   title: string;
   slug: string;
+  classification?: ProjectClassification;
+  tagline?: string;
   summary: string;
   description: string;
   category: ProjectCategory;
   coverImageUrl?: string;
   galleryUrls?: string[];
+  screenshots?: ProjectScreenshot[];
   problemStatement: string;
   objectives: string;
   architectureSummary: string;
   architectureDiagramUrl?: string;
+  architectureDiagram?: ProjectDiagramSpec;
+  interactiveLayers?: ProjectArchitectureLayer[];
+  verifiedFeatures?: string[];
   techStack: {
     name: string;
     role: string;
@@ -87,6 +152,13 @@ export interface ProjectCaseStudy {
   futureRoadmap: string[];
   githubUrl?: string;
   liveUrl?: string;
+  linksStatus?: {
+    github: 'verified' | 'unprovided';
+    liveDemo: 'verified' | 'unprovided';
+  };
+  verificationState?: VerificationState;
+  verificationNotes?: string;
+  exploreStation?: ProjectExploreStationSpec;
   publicationStatus: PublicationStatus;
   isFeatured: boolean;
   displayOrder: number;
@@ -98,6 +170,8 @@ export interface ArchitectureDecisionRecord {
   slug: string;
   dateDisplay: string;
   status: ADRStatus;
+  decisionType?: DecisionGroundingType;
+  groundedProjectSlugs?: string[];
   context: string;
   decision: string;
   alternativesConsidered: string[];
@@ -118,9 +192,12 @@ export interface TimelineEntry {
   title: string;
   dateDisplay: string;
   eventDate: string;
+  stageOrder?: number;
   description: string;
   takeaway: string;
   associatedMediaUrl?: string;
+  associatedProjectSlugs?: string[];
+  technologiesIntroduced?: string[];
   displayOrder: number;
   isPublished: boolean;
 }
