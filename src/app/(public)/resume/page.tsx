@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getProfile, getSkills, getProjects } from '@/lib/data/portfolioData';
+import { PrintButton } from '@/components/dom/PrintButton';
 
 export default async function ResumePage() {
   const [profile, skills, projects] = await Promise.all([
@@ -15,9 +16,9 @@ export default async function ResumePage() {
         <Link href="/" className="font-mono text-xs text-forge-amber hover:underline">
           ← Return to The Realm
         </Link>
-        <span className="font-mono text-xs text-ghost-muted">
-          Print / PDF View (Ctrl+P / Cmd+P)
-        </span>
+        <div className="flex items-center gap-3">
+          <PrintButton />
+        </div>
       </div>
 
       {/* Header */}

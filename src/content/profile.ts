@@ -1,7 +1,7 @@
 import type { ProfileData } from '@/types/content';
 
 export const fallbackProfile: ProfileData = {
-  fullName: 'Software Systems Engineering Student',
+  fullName: 'Software Systems Undergraduate',
   title: 'Undergraduate in Software Systems',
   headline: 'Undergraduate studying Software Systems at the University of Kelaniya, developing real-world software applications and exploring system architectures.',
   bio: 'ICT undergraduate specializing in Software Systems at the Faculty of Computing & Technology, University of Kelaniya. Focused on full-stack development, database engineering, system architecture, and building practical software systems. Actively learning, building, and exploring modern computing paradigms.',
@@ -11,9 +11,10 @@ export const fallbackProfile: ProfileData = {
     degree: 'BICT (Hons), Faculty of Computing & Technology',
     specialization: 'Software Systems',
   },
-  contactEmail: '[email-placeholder@domain.com]',
-  githubUrl: 'https://github.com/[your-github-username]',
-  linkedinUrl: 'https://linkedin.com/in/[your-linkedin-username]',
-  location: 'Kelaniya, Sri Lanka',
-  resumePdfUrl: '/assets/documents/resume.pdf',
+  contactEmail: 'inquiries.softwaresystems@gmail.com',
+  location: 'Faculty of Computing & Technology, University of Kelaniya, Sri Lanka',
+  // Verified resume file is not physically committed yet; UI provides full semantic CV and request action
+  resumePdfUrl: undefined,
+  githubUrl: undefined,
+  linkedinUrl: undefined,
 };

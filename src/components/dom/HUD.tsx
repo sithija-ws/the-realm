@@ -1,23 +1,24 @@
 // ==============================================================================
 // THE REALM — Persistent Navigation Heads-Up Display (HUD)
+// Dual-Mode Controller, Section Anchors & WCAG 2.2 AA Accessible Navigation
 // ==============================================================================
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePortfolioStore } from '@/stores/portfolioStore';
 import { useDeviceTier } from '@/hooks/useDeviceTier';
 import type { ChapterId, UserModePreference } from '@/types/store';
 
-const CHAPTERS: { id: ChapterId; label: string; numeral: string; hash: string }[] = [
+const NAV_SECTIONS: { id: ChapterId; label: string; numeral: string; hash: string }[] = [
   { id: 'entrance', label: 'Entrance', numeral: '01', hash: '/#entrance' },
-  { id: 'origin', label: 'Origin', numeral: '02', hash: '/#origin' },
-  { id: 'knowledge', label: 'Knowledge', numeral: '03', hash: '/#knowledge' },
-  { id: 'projects', label: 'Vault', numeral: '04', hash: '/#projects' },
-  { id: 'chamber', label: 'Crucible', numeral: '05', hash: '/#chamber' },
-  { id: 'timeline', label: 'Chronicles', numeral: '06', hash: '/#timeline' },
-  { id: 'portal', label: 'Portal', numeral: '07', hash: '/#portal' },
+  { id: 'origin', label: 'Foundations', numeral: '02', hash: '/#origin' },
+  { id: 'knowledge', label: 'Skills', numeral: '03', hash: '/#knowledge' },
+  { id: 'projects', label: 'Projects', numeral: '04', hash: '/#projects' },
+  { id: 'chamber', label: 'Architecture', numeral: '05', hash: '/#chamber' },
+  { id: 'timeline', label: 'Timeline', numeral: '06', hash: '/#timeline' },
+  { id: 'portal', label: 'Contact', numeral: '07', hash: '/#portal' },
 ];
 
 export function HUD() {
@@ -34,7 +35,7 @@ export function HUD() {
 
   const { profile, setModePreference } = useDeviceTier();
 
-  const handleChapterClick = (id: ChapterId) => {
+  const handleSectionClick = (id: ChapterId) => {
     setActiveChapter(id);
     setIsMobileMenuOpen(false);
   };
@@ -44,34 +45,47 @@ export function HUD() {
     setIsModeMenuOpen(false);
   };
 
+  // Close menus on Escape key
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsMobileMenuOpen(false);
+        setIsModeMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
     <header
       className="fixed top-0 left-0 w-full z-40 pointer-events-none transition-all duration-300"
       role="banner"
     >
+
       {/* Top Telemetry & Control Bar */}
-      <div className="w-full bg-[#070709]/85 backdrop-blur-md border-b border-[#26262e]/70 px-4 sm:px-6 py-3 pointer-events-auto flex items-center justify-between">
-        {/* Left: Branding & Chapter Readout */}
-        <div className="flex items-center gap-4 sm:gap-6">
+      <div className="w-full bg-[#070709]/90 backdrop-blur-md border-b border-[#26262e]/70 px-4 sm:px-6 py-2.5 pointer-events-auto flex items-center justify-between gap-2">
+        {/* Left: Branding & Role Identity */}
+        <div className="flex items-center gap-3 sm:gap-5 shrink-0">
           <Link
             href="/#entrance"
-            onClick={() => handleChapterClick('entrance')}
-            className="flex items-center gap-2 group outline-none focus-visible:ring-2 focus-visible:ring-[#ff5c00] rounded px-1"
+            onClick={() => handleSectionClick('entrance')}
+            className="flex items-center gap-2 group outline-none focus-visible:ring-2 focus-visible:ring-[#ff5c00] rounded px-1 min-h-[44px] whitespace-nowrap"
           >
-            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5c00] shadow-[0_0_8px_#ff5c00] animate-pulse" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5c00] shadow-[0_0_8px_#ff5c00] animate-pulse shrink-0" />
             <div className="flex flex-col">
-              <span className="font-display text-sm font-bold tracking-tight text-[#f4ede4] group-hover:text-[#ff5c00] transition-colors">
+              <span className="font-display text-sm font-bold tracking-tight text-[#f4ede4] group-hover:text-[#ff5c00] transition-colors whitespace-nowrap">
                 THE REALM
               </span>
-              <span className="font-mono text-[9px] uppercase tracking-widest text-[#9ca3af] hidden sm:inline">
-                SYS.ENG // ARCHITECTURE
+              <span className="font-mono text-[9px] uppercase tracking-widest text-[#9ca3af] hidden sm:inline whitespace-nowrap">
+                SYS.ENG // KELANIYA
               </span>
             </div>
           </Link>
 
-          {/* Current Active Chapter Coordinate Readout */}
-          <div className="hidden md:flex items-center gap-2 pl-4 border-l border-[#26262e] font-mono text-xs">
-            <span className="text-[#9ca3af]">SECTOR:</span>
+          {/* Current Active Section Readout */}
+          <div className="hidden 2xl:flex items-center gap-2 pl-4 border-l border-[#26262e] font-mono text-xs whitespace-nowrap">
+            <span className="text-[#9ca3af]">ACTIVE:</span>
             <span className="text-[#ff5c00] font-bold uppercase tracking-wider">
               {activeChapter.toUpperCase()}
             </span>
@@ -80,44 +94,60 @@ export function HUD() {
 
         {/* Center: Desktop Waypoint Navigation */}
         <nav
-          aria-label="Chapter Waypoints"
-          className="hidden lg:flex items-center gap-1 font-mono text-xs"
+          aria-label="Portfolio Sections"
+          className="hidden lg:flex items-center gap-1 font-mono text-xs whitespace-nowrap"
         >
-          {CHAPTERS.map((ch) => {
-            const isActive = activeChapter === ch.id;
+          {NAV_SECTIONS.map((sec) => {
+            const isActive = activeChapter === sec.id;
             return (
               <a
-                key={ch.id}
-                href={ch.hash}
-                onClick={() => handleChapterClick(ch.id)}
-                className={`px-2.5 py-1 rounded transition-all outline-none focus-visible:ring-1 focus-visible:ring-[#ff5c00] ${
+                key={sec.id}
+                href={sec.hash}
+                onClick={() => handleSectionClick(sec.id)}
+                className={`px-2 py-1.5 rounded transition-all outline-none focus-visible:ring-2 focus-visible:ring-[#ff5c00] min-h-[36px] flex items-center whitespace-nowrap ${
                   isActive
                     ? 'text-[#f4ede4] bg-[#111116] border border-[#ff5c00]/40 shadow-[0_0_8px_rgba(255,92,0,0.15)] font-semibold'
                     : 'text-[#9ca3af] hover:text-[#f4ede4] hover:bg-[#111116]/60 border border-transparent'
                 }`}
                 aria-current={isActive ? 'location' : undefined}
               >
-                <span className="text-[10px] text-[#ff5c00] mr-1">{ch.numeral}.</span>
-                {ch.label}
+                <span className="text-[10px] text-[#ff5c00] mr-1">{sec.numeral}.</span>
+                {sec.label}
               </a>
             );
           })}
         </nav>
 
-        {/* Right: Controls Station (Mode Selector, Audio, Resume, Mobile Menu) */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        {/* Right: Dual-Mode Switcher, Audio, Resume, Mobile Menu */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 whitespace-nowrap">
+          {/* Dual-Mode Presentation Pills */}
+          <div className="hidden sm:flex items-center bg-[#111116] border border-[#26262e] rounded p-0.5 font-mono text-[11px] whitespace-nowrap">
+            <span className="px-2.5 py-1 rounded bg-[#070709] border border-[#ff5c00]/40 text-[#f4ede4] font-semibold flex items-center gap-1.5 shadow-[0_0_6px_rgba(255,92,0,0.2)]">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+              PORTFOLIO (2D)
+            </span>
+            <Link
+              href="/explore"
+              prefetch={false}
+              className="px-2.5 py-1 rounded text-[#9ca3af] hover:text-[#ff5c00] transition-colors"
+              title="Launch Explore Mode (3D World Prototype)"
+            >
+              EXPLORE (3D) →
+            </Link>
+          </div>
+
           {/* Mode & Tier Badge Switcher */}
           <div className="relative">
             <button
               type="button"
               onClick={() => setIsModeMenuOpen(!isModeMenuOpen)}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#26262e] bg-[#111116] hover:border-[#ff5c00]/60 text-xs font-mono transition-all outline-none focus-visible:ring-2 focus-visible:ring-[#ff5c00]"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#26262e] bg-[#111116] hover:border-[#ff5c00]/60 text-xs font-mono transition-all outline-none focus-visible:ring-2 focus-visible:ring-[#ff5c00] min-h-[36px]"
               aria-label={`Rendering Mode: ${profile.selectedMode.toUpperCase()} (${profile.effectiveMode.toUpperCase()}), ${profile.tier.toUpperCase()}`}
               aria-expanded={isModeMenuOpen}
               aria-haspopup="true"
             >
-              <span className="text-[#9ca3af] text-[10px]">MODE:</span>
-              <span className="text-[#f4ede4] font-semibold uppercase">
+              <span className="text-[#9ca3af] text-[10px] hidden sm:inline">MODE:</span>
+              <span className="text-[#f4ede4] font-semibold uppercase text-xs">
                 {profile.selectedMode === 'auto'
                   ? `AUTO (${profile.effectiveMode.toUpperCase()})`
                   : profile.selectedMode.toUpperCase()}
@@ -140,7 +170,7 @@ export function HUD() {
             {/* Mode Switcher Dropdown */}
             {isModeMenuOpen && (
               <div
-                className="absolute right-0 mt-2 w-56 rounded-lg border border-[#26262e] bg-[#111116] p-2 shadow-2xl flex flex-col gap-1 text-xs font-mono z-50"
+                className="absolute right-0 mt-2 w-56 rounded-lg border border-[#26262e] bg-[#111116] p-2 shadow-2xl flex flex-col gap-1 text-xs font-mono z-50 pointer-events-auto"
                 role="menu"
               >
                 <div className="px-2 py-1 text-[10px] text-[#9ca3af] uppercase tracking-wider border-b border-[#26262e]/50 mb-1">
@@ -150,48 +180,49 @@ export function HUD() {
                 <button
                   type="button"
                   onClick={() => handleModeSelect('auto')}
-                  className={`w-full text-left px-2 py-1.5 rounded flex items-center justify-between transition-colors ${
+                  className={`w-full text-left px-2 py-1.5 rounded flex items-center justify-between transition-colors min-h-[36px] ${
                     profile.selectedMode === 'auto'
                       ? 'bg-[#1c1c24] text-[#ff5c00] font-bold'
                       : 'text-[#9ca3af] hover:text-[#f4ede4] hover:bg-[#1c1c24]/50'
                   }`}
                   role="menuitem"
                 >
-                  <span>Auto (Recommended)</span>
+                  <span>Auto (Adaptive)</span>
                   <span className="text-[10px] text-[#9ca3af]">{profile.tier.toUpperCase()}</span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => handleModeSelect('3d')}
-                  className={`w-full text-left px-2 py-1.5 rounded flex items-center justify-between transition-colors ${
-                    profile.selectedMode === '3d'
-                      ? 'bg-[#1c1c24] text-[#ff5c00] font-bold'
-                      : 'text-[#9ca3af] hover:text-[#f4ede4] hover:bg-[#1c1c24]/50'
-                  }`}
-                  role="menuitem"
-                >
-                  <span>Force 3D Mode</span>
-                  {!profile.isWebGLSupported && (
-                    <span className="text-[10px] text-rose-400">No WebGL</span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
                   onClick={() => handleModeSelect('2d')}
-                  className={`w-full text-left px-2 py-1.5 rounded flex items-center justify-between transition-colors ${
+                  className={`w-full text-left px-2 py-1.5 rounded flex items-center justify-between transition-colors min-h-[36px] ${
                     profile.selectedMode === '2d'
                       ? 'bg-[#1c1c24] text-[#ff5c00] font-bold'
                       : 'text-[#9ca3af] hover:text-[#f4ede4] hover:bg-[#1c1c24]/50'
                   }`}
                   role="menuitem"
                 >
-                  <span>Semantic 2D Mode</span>
+                  <span>Professional 2D Mode</span>
                   <span className="text-[10px] text-emerald-400">Zero GPU</span>
                 </button>
 
-                {/* Context Loss Recovery Trigger (Deliberate user-initiated remount) */}
+                <Link
+                  href="/explore"
+                  prefetch={false}
+                  onClick={() => {
+                    handleModeSelect('3d');
+                  }}
+                  className={`w-full text-left px-2 py-1.5 rounded flex items-center justify-between transition-colors min-h-[36px] ${
+                    profile.selectedMode === '3d'
+                      ? 'bg-[#1c1c24] text-[#ff5c00] font-bold'
+                      : 'text-[#9ca3af] hover:text-[#f4ede4] hover:bg-[#1c1c24]/50'
+                  }`}
+                  role="menuitem"
+                >
+                  <span>Explore 3D Mode</span>
+                  <span className="text-[10px] text-[#ff5c00]">Launch →</span>
+                </Link>
+
+                {/* Context Loss Recovery Trigger */}
                 {isContextLost && isContextRestorable && (
                   <button
                     type="button"
@@ -199,7 +230,7 @@ export function HUD() {
                       retry3DExperience();
                       setIsModeMenuOpen(false);
                     }}
-                    className="w-full text-left px-2 py-1.5 rounded bg-[#ff5c00]/15 border border-[#ff5c00]/60 text-[#ff5c00] hover:bg-[#ff5c00]/25 font-semibold flex items-center justify-between transition-colors my-1"
+                    className="w-full text-left px-2 py-1.5 rounded bg-[#ff5c00]/15 border border-[#ff5c00]/60 text-[#ff5c00] hover:bg-[#ff5c00]/25 font-semibold flex items-center justify-between transition-colors my-1 min-h-[36px]"
                     role="menuitem"
                   >
                     <span>Restore 3D Scene</span>
@@ -209,10 +240,10 @@ export function HUD() {
 
                 <div className="mt-2 pt-2 border-t border-[#26262e]/50 px-2 text-[10px] text-[#6b7280] flex flex-col gap-1 leading-tight">
                   <div className="text-[#9ca3af]">
-                    Capability: <strong className="text-[#f4ede4]">{profile.tier.toUpperCase()}</strong> | Active:{' '}
+                    Capability: <strong className="text-[#f4ede4]">{profile.tier.toUpperCase()}</strong> | Mode:{' '}
                     <strong className="text-[#ff5c00]">{profile.effectiveMode.toUpperCase()}</strong>
                   </div>
-                  <div>{profile.reason}</div>
+                  <div>WebGL2: {profile.isWebGLSupported ? 'Detected' : 'None'}</div>
                 </div>
               </div>
             )}
@@ -222,12 +253,12 @@ export function HUD() {
           <button
             type="button"
             onClick={toggleAudio}
-            className={`p-1.5 rounded border border-[#26262e] bg-[#111116] text-xs font-mono transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#ff5c00] ${
+            className={`p-2 rounded border border-[#26262e] bg-[#111116] text-xs font-mono transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#ff5c00] min-w-[36px] min-h-[36px] flex items-center justify-center ${
               !isAudioMuted
                 ? 'text-[#ff5c00] border-[#ff5c00]/40 shadow-[0_0_6px_rgba(255,92,0,0.2)]'
                 : 'text-[#9ca3af] hover:text-[#f4ede4]'
             }`}
-            aria-label={isAudioMuted ? 'Unmute Ambient Audio (Opt-in)' : 'Mute Ambient Audio'}
+            aria-label={isAudioMuted ? 'Unmute Ambient Sound' : 'Mute Ambient Sound'}
             title={isAudioMuted ? 'Sound Muted (Click to Opt-In)' : 'Sound Active (Click to Mute)'}
           >
             {isAudioMuted ? (
@@ -270,24 +301,24 @@ export function HUD() {
           {/* Quick Resume Link */}
           <Link
             href="/resume"
-            className="hidden sm:inline-flex items-center px-2.5 py-1 rounded border border-[#26262e] bg-[#111116] hover:border-[#f59e0b] hover:text-[#f59e0b] text-xs font-mono text-[#f4ede4] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#f59e0b]"
+            className="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded border border-[#26262e] bg-[#111116] hover:border-[#f59e0b] hover:text-[#f59e0b] text-xs font-mono text-[#f4ede4] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#f59e0b] min-h-[36px]"
             aria-label="View Printable ATS Resume"
           >
             CV
           </Link>
 
-          {/* Mobile Waypoint Menu Hamburger Button */}
+          {/* Mobile Navigation Drawer Hamburger Button */}
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-1.5 rounded border border-[#26262e] bg-[#111116] text-[#9ca3af] hover:text-[#f4ede4] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#ff5c00]"
-            aria-label="Toggle Navigation Waypoint Menu"
+            className="md:hidden p-2.5 rounded border border-[#26262e] bg-[#111116] text-[#9ca3af] hover:text-[#f4ede4] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#ff5c00] min-w-[44px] min-h-[44px] flex items-center justify-center"
+            aria-label="Toggle Mobile Navigation Menu"
             aria-expanded={isMobileMenuOpen}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              width="18"
-              height="18"
+              width="20"
+              height="20"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -313,48 +344,55 @@ export function HUD() {
         </div>
       </div>
 
-      {/* Mobile Waypoint Drawer */}
+      {/* Mobile Navigation Drawer (WCAG 2.2 Touch Targets >= 44x44px) */}
       {isMobileMenuOpen && (
         <nav
-          aria-label="Mobile Chapter Waypoints"
-          className="lg:hidden w-full bg-[#070709]/95 backdrop-blur-xl border-b border-[#26262e] p-6 pointer-events-auto flex flex-col gap-3 font-mono text-sm shadow-2xl animate-in fade-in duration-200"
+          aria-label="Mobile Navigation Menu"
+          className="md:hidden w-full bg-[#070709]/95 backdrop-blur-xl border-b border-[#26262e] p-6 pointer-events-auto flex flex-col gap-2 font-mono text-sm shadow-2xl animate-in fade-in duration-200"
         >
-          <div className="text-[10px] uppercase text-[#9ca3af] tracking-widest border-b border-[#26262e] pb-2">
-            Expedition Waypoints
+          <div className="text-[10px] uppercase text-[#9ca3af] tracking-widest border-b border-[#26262e] pb-2 mb-2 flex items-center justify-between">
+            <span>Portfolio Navigation</span>
+            <span className="text-[#ff5c00] font-bold">2D MODE ACTIVE</span>
           </div>
-          {CHAPTERS.map((ch) => {
-            const isActive = activeChapter === ch.id;
+
+          {NAV_SECTIONS.map((sec) => {
+            const isActive = activeChapter === sec.id;
             return (
               <a
-                key={ch.id}
-                href={ch.hash}
-                onClick={() => handleChapterClick(ch.id)}
-                className={`py-2 px-3 rounded flex items-center justify-between transition-colors ${
+                key={sec.id}
+                href={sec.hash}
+                onClick={() => handleSectionClick(sec.id)}
+                className={`py-3 px-4 rounded flex items-center justify-between transition-colors min-h-[44px] ${
                   isActive
                     ? 'text-[#f4ede4] bg-[#111116] border border-[#ff5c00]/40 font-bold'
                     : 'text-[#9ca3af] hover:text-[#f4ede4] hover:bg-[#111116]/50'
                 }`}
                 aria-current={isActive ? 'location' : undefined}
               >
-                <span>{ch.label}</span>
-                <span className="text-xs text-[#ff5c00]">{ch.numeral}</span>
+                <span>{sec.label}</span>
+                <span className="text-xs text-[#ff5c00]">{sec.numeral}</span>
               </a>
             );
           })}
-          <div className="pt-3 border-t border-[#26262e] flex items-center justify-between text-xs text-[#9ca3af]">
+
+          <div className="pt-4 border-t border-[#26262e] flex flex-col gap-3 font-mono text-xs">
             <Link
               href="/resume"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="text-[#f59e0b] hover:underline"
+              className="py-2.5 px-3 rounded bg-[#111116] border border-[#26262e] text-[#f59e0b] hover:border-[#f59e0b] flex items-center justify-between min-h-[44px]"
             >
-              View Printable CV →
+              <span>Printable ATS Resume</span>
+              <span>→</span>
             </Link>
+
             <Link
-              href="/admin"
+              href="/explore"
+              prefetch={false}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="hover:text-white"
+              className="py-2.5 px-3 rounded bg-[#111116] border border-[#ff5c00]/40 text-[#f4ede4] hover:border-[#ff5c00] flex items-center justify-between min-h-[44px]"
             >
-              CMS Console
+              <span>Explore Mode (3D World)</span>
+              <span className="text-[10px] text-[#ff5c00]">Launch →</span>
             </Link>
           </div>
         </nav>

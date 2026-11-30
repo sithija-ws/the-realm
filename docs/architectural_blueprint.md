@@ -38,7 +38,7 @@ graph TD
         ModeB --> Recruiter["Recruiter-First Scannable Layout"]
         ModeB --> CaseStudies["Deep Forensic Case Studies (Edvora, etc.)"]
         ModeB --> ArchDiagrams["Architecture SVGs, ADRs & Failure Post-mortems"]
-        ModeB --> PerfZero["0 kB Three.js / R3F Bundle (Zero GPU Overhead)"]
+        ModeB --> PerfZero["Verified Build Requirement: 0 kB Three.js in Client Bundle"]
     end
 
     subgraph SharedData["Shared Content Domain Model"]
@@ -52,14 +52,18 @@ graph TD
 
 ## 2. Route Architecture & Bundle Partitioning
 
-Using Next.js **Route Groups**, dependencies and client bundles are strictly partitioned so that recruiters accessing Professional Mode download **zero 3D WebGL assets**:
+Route groups alone do not isolate client bundles if shared root layouts or client providers import Three.js modules. Therefore, bundle isolation is enforced via:
+- Clean root layout containing only document metadata and fonts.
+- Strict import boundaries (no barrel files importing R3F or Three.js into shared contexts).
+- Dynamic code splitting (`next/dynamic` with `ssr: false`) strictly confined to Explore Mode routes.
+- **Verified Build Requirement**: Zero Three.js/WebGL modules loaded into Professional Mode client bundles, verified via production bundle analysis.
 
-| Route Path | Experience Mode | Bundle Inclusions | Bundle Exclusions | Target Load Time |
+| Route Path | Experience Mode | Bundle Inclusions | Bundle Exclusions | Target Load Time (Throttled Benchmark) |
 | :--- | :--- | :--- | :--- | :--- |
-| `/` or `/(explore)` | **Explore Mode** | Three.js, R3F, Drei, Spring Arm, Player Controller, Shaders | **Zero CMS / Admin / Form modules** | $< 1.8\text{s}$ (Tier 2/3) |
-| `/portfolio` or `/(professional)` | **Professional Mode** | Semantic HTML5, Tailwind CSS, Architecture SVGs, Lucide | **Zero Three.js / R3F / Shaders** | $< 0.4\text{s}$ (LCP) |
-| `/projects/[slug]` | **Forensic Case Study** | Deep Technical Editorial, ADRs, SVG Diagrams | **Zero 3D Engine Modules** | $< 0.5\text{s}$ |
-| `/resume` | **ATS Resume View** | Printable Clean Typography, ATS Formatting | **Zero 3D, Zero Heavy Scripts** | $< 0.3\text{s}$ |
+| `/` or `/(explore)` | **Explore Mode** | Three.js, R3F, Drei, Spring Arm, Player Controller, Shaders | **Zero CMS / Admin / Form modules** | Target LCP $< 2.0\text{s}$ (Throttled) |
+| `/portfolio` or `/(professional)` | **Professional Mode** | Semantic HTML5, Tailwind CSS, Architecture SVGs, Lucide | **Zero Three.js / WebGL (Verified Build Req)** | Target LCP $< 1.2\text{s}$ Desktop / $< 1.8\text{s}$ Mobile |
+| `/projects/[slug]` | **Forensic Case Study** | Deep Technical Editorial, ADRs, SVG Diagrams | **Zero 3D Engine Modules** | Target LCP $< 1.2\text{s}$ |
+| `/resume` | **ATS Resume View** | Printable Clean Typography, ATS Formatting | **Zero 3D, Zero Heavy Scripts** | Target LCP $< 0.8\text{s}$ |
 | `/admin/*` | **Private Admin CMS** | Supabase Auth, React Hook Form, Zod, CMS Studios | **Zero 3D World Engine Modules** | Authenticated |
 | `/api/exit-preview` | **Draft Mode Clearer** | Next.js Serverless Handler | N/A | Edge Execution |
 
@@ -98,14 +102,14 @@ Using Next.js **Route Groups**, dependencies and client bundles are strictly par
 ## 4. Professional Mode Architecture (Mode B)
 
 - **Pure Editorial Experience**: Built for technical recruiters, hiring managers, and low-bandwidth environments.
-- **Zero 3D JS**: Next.js route isolation ensures `@react-three/fiber` and `three` are never requested or parsed.
+- **Zero 3D JS (Verified Build Requirement)**: Next.js route isolation and strict import boundaries ensure `@react-three/fiber` and `three` are never requested or parsed.
 - **Scannable Structure**:
   - **Hero Identity**: University of Kelaniya, BICT (Hons), Software Systems specialization, core stack.
   - **Forensic Case Studies**: Production platforms (e.g., Edvora Next.js/Supabase platform), architecture diagrams, performance metrics, and ADRs.
   - **Competency Matrix**: Grouped engineering skills with experience, categorized levels, and tangible evidence links.
   - **Engineering Philosophy**: Architecture principles, trade-offs, testing strategies, and post-mortems.
-  - **Resume & Contact**: Direct PDF download and verified transmission channels.
-- **Accessibility & Contrast**: 100% WCAG 2.1 AAA compliance with high contrast amber-on-obsidian palette and full keyboard navigable landmark hierarchy.
+  - **Resume & Contact**: Direct PDF download (when verified file is present) and verified transmission channels.
+- **Accessibility & Contrast**: Strict compliance with WCAG 2.2 AA as the baseline, with Level AAA contrast ratios (minimum 7:1) achieved where practical on body copy and headings. Full keyboard navigable landmark hierarchy.
 
 ---
 
@@ -141,10 +145,12 @@ A single source of truth powers both presentation modes. Neither mode duplicates
 
 ## 6. Performance Engineering & Reference Hardware Targets
 
-### Reference Hardware Baselines
-1. **Mid-Range Laptop (Tier 2 Target)**: HP Pavilion 15 (Intel Core i7-8565U, AMD Radeon 530 4GB GPU, 8GB RAM). Target: Stable $45\text{--}60\text{ fps}$ at 1080p, medium shadow maps, dynamic fog.
-2. **Mobile Baseline (Tier 1 Target)**: Xiaomi Redmi Note 10 Pro (Snapdragon 732G, Adreno 618, 6GB RAM). Target: Stable $30\text{--}45\text{ fps}$ at native resolution, simplified shaders, unshadowed point lights.
+### Reference Hardware Baselines (Benchmark Evaluation Targets)
+1. **Mid-Range Laptop (Tier 2 Target)**: HP Pavilion 15 (Intel Core i7-8565U, AMD Radeon 530 4GB GPU, 8GB RAM). Target benchmark: 45–60 FPS at 1080p, medium tiering.
+2. **Mobile Baseline (Tier 1 Target)**: Xiaomi Redmi Note 10 Pro (Snapdragon 732G, Adreno 618, 6GB RAM). Target benchmark: 30–45 FPS at native resolution, simplified shaders.
 3. **Low-Tier Fallback (Tier 0 Target)**: Automatic recommendation and fallback to Professional Mode (Semantic 2D) if WebGL fails, frame rate $< 20\text{ fps}$ persistently, or low memory detected.
+
+> *Note*: Frame rates are target benchmarks subject to physical-device testing under varying workloads; they are not represented as achieved performance without empirical measurement.
 
 ### Asset Streaming & VRAM Management
 - Only the **active realm and immediate adjacent realm** exist in memory.

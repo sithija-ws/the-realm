@@ -30,15 +30,15 @@ This directory contains the engineering specification, architectural blueprints,
    - Aesthetic Pillars: *Obsidian Monolith & Forge Amber*
    - Explore Mode Visual Language (Volumetric lighting, brutalist avatar, physical portals, contextual cues)
    - Professional Mode Visual Language (Editorial layout, high-density typography, tabular data, zero card fatigue)
-   - Design Tokens & WCAG 2.1 AAA Contrast Assurance
+   - Design Tokens & WCAG 2.2 AA Baseline (AAA Contrast where practical)
    - Persistent Dual-Mode Navigation Bar Styling
 
 4. **[04_PERFORMANCE_ACCESSIBILITY_AND_FALLBACK.md](./04_PERFORMANCE_ACCESSIBILITY_AND_FALLBACK.md)**
-   - Reference Hardware Budgets: HP Pavilion 15 (Laptop) & Redmi Note 10 Pro (Mobile)
+   - Reference Hardware Budgets & Benchmarks: HP Pavilion 15 (Laptop) & Redmi Note 10 Pro (Mobile)
    - Multi-Realm Asset Streaming & Memory Management (Unloading distant realms from VRAM)
    - Demand Rendering & Tab Inactivity Suspension (Phase 2.1.2 Animation Scheduler)
    - WebGL Context Loss & Safe Recovery Policy
-   - Accessibility Specification (WCAG AAA, Reduced-Motion Static Scene, Screen-Reader Tree, Touch Controls)
+   - Accessibility Specification (WCAG 2.2 AA Baseline, Reduced-Motion Static Scene, Screen-Reader Tree, Touch Controls)
 
 5. **[05_PHASED_IMPLEMENTATION_PLAN.md](./05_PHASED_IMPLEMENTATION_PLAN.md)**
    - 10-Phase Incremental Architecture Plan (Phase 0 through Phase 9)

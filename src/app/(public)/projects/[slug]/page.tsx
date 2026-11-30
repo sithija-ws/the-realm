@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getProjectBySlug, getProjects } from '@/lib/data/portfolioData';
+import { EdvoraArchitectureDiagram } from '@/components/projects/EdvoraArchitectureDiagram';
+import { RealmArchitectureDiagram } from '@/components/projects/RealmArchitectureDiagram';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -18,6 +20,9 @@ export default async function ProjectDetailPage({ params }: Props) {
   if (!project) {
     notFound();
   }
+
+  const isEdvora = slug === 'edvora-learning-platform';
+  const isRealm = slug === 'the-realm-portfolio';
 
   return (
     <article className="w-full max-w-4xl mx-auto px-6 py-16 flex flex-col gap-12">
@@ -40,6 +45,25 @@ export default async function ProjectDetailPage({ params }: Props) {
           {project.description}
         </p>
       </header>
+
+      {/* Architecture Visual Topology */}
+      {isEdvora && (
+        <section className="flex flex-col gap-2">
+          <h2 className="font-display text-2xl font-bold text-ash-white border-l-2 border-forge-amber pl-3">
+            System Topology & Authorization Flow
+          </h2>
+          <EdvoraArchitectureDiagram />
+        </section>
+      )}
+
+      {isRealm && (
+        <section className="flex flex-col gap-2">
+          <h2 className="font-display text-2xl font-bold text-ash-white border-l-2 border-forge-amber pl-3">
+            Dual-Track Architecture & Route Isolation
+          </h2>
+          <RealmArchitectureDiagram />
+        </section>
+      )}
 
       {/* Forensic Section 1: Problem & Objectives */}
       <section className="flex flex-col gap-4">

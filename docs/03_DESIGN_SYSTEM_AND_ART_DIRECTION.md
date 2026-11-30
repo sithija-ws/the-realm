@@ -26,7 +26,7 @@ Instead, the aesthetic language is rooted in **Architectural Brutalism meets Fut
 
 ## 2. Design Tokens & Color Palette
 
-The color system is engineered to guarantee **WCAG 2.1 AAA contrast ratios** for text readability over both 3D canvases and 2D editorial layouts.
+The color system is engineered with **WCAG 2.2 Level AA compliance as the strict baseline**, achieving **Level AAA contrast ratios** (e.g. Ash White `#f4ede4` at 15.6:1, Solar Gold `#f59e0b` at 9.4:1) for body copy and headings across both 3D overlays and 2D editorial layouts where practical. All text meets or exceeds WCAG 2.2 AA contrast requirements (minimum 4.5:1 for normal text, 3:1 for large text).
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐

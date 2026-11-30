@@ -16,8 +16,8 @@ export const fallbackSiteConfig: SiteConfiguration = {
   seoTitle: 'THE REALM — Interactive Engineering Portfolio',
   seoDescription: 'An interactive portfolio presenting software engineering projects, system architecture studies, and academic foundations.',
   ogImageUrl: '/assets/images/og-image.png',
-  contactEmail: '[email-placeholder@domain.com]',
-  githubUrl: 'https://github.com/[your-github-username]',
-  linkedinUrl: 'https://linkedin.com/in/[your-linkedin-username]',
+  contactEmail: 'inquiries.softwaresystems@gmail.com',
+  githubUrl: undefined,
+  linkedinUrl: undefined,
   is3dEnabledDefault: true,
 };

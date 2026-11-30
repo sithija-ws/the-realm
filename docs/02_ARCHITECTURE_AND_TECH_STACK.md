@@ -159,23 +159,30 @@ flowchart LR
 
 ---
 
-## 4. Professional Mode Architecture
+## 4. Professional Mode Architecture & Route Isolation
 
-Professional Mode is engineered for instant hiring evaluation:
-- **Zero Three.js Footprint:** `LazyCanvas` completely unmounts, guaranteeing **0 kB 3D JavaScript executed** and **0 GPU draw calls**.
-- **Server-Rendered Semantic HTML:** Delivers 100% crawlable, accessible HTML directly from Next.js server components.
-- **Editorial Design System:** High-density technical communication using tabular grids, ASCII/Mermaid schematics, and deep-linkable section anchors (`#projects`, `#knowledge`, `#chamber`, `#resume`).
-- **ATS Resume Integration:** Direct, uninhibited download of clean, keyword-optimized PDF resume.
+Professional Mode is engineered for instant hiring evaluation, low-bandwidth resilience, and zero WebGL overhead:
+- **Strict Bundle Isolation & Zero-3D Verification Requirement**: Route groups alone (`(explore)` vs `(professional)`) do **not** guarantee bundle isolation if shared root layouts, shared client contexts, or barrel imports (`index.ts`) import Three.js modules. To ensure isolation:
+  - The root layout (`src/app/layout.tsx`) contains only shared HTML shell, fonts, and metadata.
+  - Three.js, React Three Fiber, Drei, and 3D scenes are **never** imported statically in shared components, providers, or hooks.
+  - Explore Mode utilizes isolated route-specific providers and dynamic client boundaries (`next/dynamic` with `ssr: false`).
+  - Professional Mode routes (`/(professional)` or `/portfolio`) import only semantic HTML components, Tailwind styling, and SVG icons.
+  - **Verified Build Requirement**: Production build bundle analysis must confirm **0 kB Three.js / WebGL code** in the client chunks for Professional Mode routes.
+- **Server-Rendered Semantic HTML**: Delivers 100% crawlable, accessible HTML directly from Next.js server components with no client-side WebGL runtime.
+- **Editorial Design System**: High-density technical communication using tabular grids, ASCII/Mermaid schematics, and deep-linkable section anchors (`#projects`, `#knowledge`, `#chamber`, `#resume`).
+- **ATS Resume Integration**: Direct download capability for verified resume document when available.
 
 ---
 
-## 5. Performance Budgets & Hardware Tiering
+## 5. Performance Benchmarks & Hardware Tiering
 
-Target reference hardware:
-1. **HP Pavilion 15:** Intel Core i7-8565U, Radeon 530 4GB GPU, 8GB RAM.
-2. **Redmi Note 10 Pro:** Qualcomm Snapdragon 732G, Adreno 618 GPU, 6GB RAM.
+Reference hardware profiles used as evaluation targets:
+1. **HP Pavilion 15 (Mid-Range Laptop Benchmark Target):** Intel Core i7-8565U, Radeon 530 4GB GPU, 8GB RAM. Target: 45–60 FPS at 1080p, medium quality.
+2. **Redmi Note 10 Pro (Mobile Benchmark Target):** Qualcomm Snapdragon 732G, Adreno 618 GPU, 6GB RAM. Target: 30–45 FPS at native resolution, simplified shaders.
 
-| Metric / Parameter | Tier 3 (High-End Desktop) | Tier 2 (Balanced / HP Pavilion 15) | Tier 1 (Constrained / Redmi Note 10 Pro) | Tier 0 (Professional Mode / 2D Fallback) |
+> **Note on Benchmarks**: Performance metrics and FPS targets are design benchmarks requiring validation on physical hardware devices under real operating conditions (thermal dissipation, background tasks). They are not represented as achieved performance without empirical measurement.
+
+| Metric / Parameter | Tier 3 (High-End Desktop) | Tier 2 (Balanced / HP Pavilion 15 Target) | Tier 1 (Constrained / Redmi Note 10 Pro Target) | Tier 0 (Professional Mode / 2D Fallback) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Experience Mode** | Explore Mode (3D) | Explore Mode (3D) | Explore Mode (3D) | **Professional Mode (2D)** |
 | **Device Pixel Ratio (DPR)** | `[1, 2.0]` | `[1, 1.5]` | Clamped to `1.0` | Native display DPR |
@@ -184,7 +191,7 @@ Target reference hardware:
 | **Real-time Shadows** | Soft directional shadows | Disabled | Disabled | Disabled |
 | **Antialiasing** | Enabled (`antialias: true`) | Enabled (`antialias: true`) | Disabled (`antialias: false`) | N/A |
 | **Asset Strategy** | High-res procedural + GLB | Compressed GLB + procedural | Low-poly procedural | **0 3D assets loaded** |
-| **Initial JS Budget** | $< 160\text{kB}$ | $< 160\text{kB}$ | $< 160\text{kB}$ | **$< 115\text{kB}$** |
+| **Initial JS Budget** | $< 160\text{kB}$ | $< 160\text{kB}$ | $< 160\text{kB}$ | **$< 115\text{kB}$** (Verified Build Requirement) |
 
 ---
 

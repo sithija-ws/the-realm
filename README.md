@@ -33,7 +33,7 @@ THE REALM provides two ways to experience the identical verified portfolio conte
 ### Mode B: PROFESSIONAL MODE (Direct Portfolio Access)
 - **Recruiter & Hiring First:** Instant access to all professional information in 15–45 seconds.
 - **Editorial Architectural Layout:** High-density typography, technical schematics, and zero card clutter.
-- **Zero Three.js Overhead:** Canvas is completely unmounted (0 kB 3D JS executed, 0 GPU draw calls).
+- **Zero Three.js Overhead:** Route and bundle isolation ensures no 3D JS is loaded in Professional Mode (verified build requirement: 0 kB Three.js in client bundle).
 - **Comprehensive Coverage:** Verified credentials, about, Three-Tier Competency Matrix, forensic case studies, ADRs, timeline, and ATS-friendly resume download.
 
 ---

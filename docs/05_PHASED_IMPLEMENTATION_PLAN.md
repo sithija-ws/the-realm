@@ -66,10 +66,10 @@ flowchart TD
   - Direct navigation system (`VIEW PORTFOLIO`, `EXPLORE WORLD`, `PROJECTS`, `RESUME`, `CONTACT`).
   - Strict typed data modules in `src/content/` for all 7 domains (verified Edvora details only).
   - Standalone `/resume` route with printable, ATS-friendly styling.
-  - Zero-Three.js runtime isolation (0 kB 3D JS downloaded in Professional Mode).
+  - Zero-Three.js runtime isolation verified via bundle analysis (verified build requirement: 0 kB Three.js/WebGL in Professional Mode client bundle).
 - **Review Gate / DoD:**
-  - First Load JS $< 115\text{kB}$.
-  - 100% accessible via keyboard and screen readers.
+  - First Load JS $< 115\text{kB}$ target verified via production build stats.
+  - Professional Mode fully accessible meeting WCAG 2.2 AA baseline and AAA contrast where practical.
   - Automated unit tests for all content access functions and schemas.
 
 ### Phase 2: Third-Person Movement Prototype
@@ -106,7 +106,7 @@ flowchart TD
   - Static 3D camera fallback for `prefers-reduced-motion` users.
 - **Review Gate / DoD:**
   - Verified credentials display matches University of Kelaniya BICT (Hons).
-  - Sustained 60 FPS on HP Pavilion 15 and Redmi Note 10 Pro.
+  - Target benchmark performance: 45–60 FPS on mid-range laptop profile and 30–45 FPS on budget mobile profile under benchmark conditions.
 
 ### Phase 5: THE ORIGIN & KNOWLEDGE ARCHIVE
 - **Focus:** Academic journey and the Three-Tier Competency Matrix realms.
@@ -155,7 +155,7 @@ flowchart TD
   - Full end-to-end testing suite (Explore Mode + Professional Mode).
   - Performance profiling on reference hardware (HP Pavilion 15, Redmi Note 10 Pro).
   - Lighthouse audit verification ($\ge 95$ Performance in Professional Mode, $\ge 90$ in Explore Mode).
-  - WCAG 2.1 AAA accessibility sign-off.
+  - WCAG 2.2 AA accessibility sign-off (with AAA contrast where practical).
   - Final documentation and production build release.
 - **Review Gate / DoD:**
   - Zero console errors, zero memory leaks, zero horizontal overflow.
