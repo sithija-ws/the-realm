@@ -1,7 +1,8 @@
 # DEVELOPMENT & TOOLING GUIDE: THE REALM
 
-**Version:** 1.0.0-PHASE0  
-**Status:** Phase 0 Verified  
+**Version:** 2.0.0-FINAL  
+**Product Category:** Interactive Software Engineering Portfolio  
+**Status:** Approved Architectural Direction  
 
 ---
 
@@ -25,6 +26,7 @@ npm install
 | Command | Purpose | Verification Gate |
 | :--- | :--- | :--- |
 | `npm run dev` | Starts local Next.js development server at `http://localhost:3000`. | Interactive local testing. |
+| `npm test` | Runs the automated unit and integration test suite via `tsx --test`. | **Must pass with 0 failures**. |
 | `npm run typecheck` | Runs strict TypeScript compiler check (`tsc --noEmit`). | **Must pass with 0 errors**. |
 | `npm run lint` | Runs Next.js ESLint validation. | **Must pass with 0 warnings/errors**. |
 | `npm run build` | Compiles production assets and route bundles. | **Must pass with 0 errors**. |
@@ -32,7 +34,32 @@ npm install
 
 ---
 
-## 3. Environment Configuration
+## 3. Testing Both Presentation Modes
+
+### Testing Mode A: Explore Mode (3D Exploration)
+1. Run `npm run dev` and navigate to `http://localhost:3000`.
+2. On devices with WebGL 2.0 and normal motion, Explore Mode activates automatically.
+3. Controls:
+   - **Keyboard:** `W`, `A`, `S`, `D` or Arrow keys to move avatar.
+   - **Mouse:** Click and drag or right-click to control camera orientation.
+   - **Touch:** Virtual touch joystick on left side, drag on right side to look.
+   - **Interact:** Approach any terminal or portal ($< 2.5\text{m}$) and press `E` or tap prompt.
+
+### Testing Mode B: Professional Mode (Direct Editorial Access)
+1. Click **`VIEW PORTFOLIO`** in the persistent navigation bar, or click **`MODE: 3D`** to select **`Semantic 2D Mode`**.
+2. Alternatively, force 2D mode in DevTools console:
+   ```javascript
+   localStorage.setItem('the-realm-mode-pref', '2d');
+   location.reload();
+   ```
+3. Observe:
+   - Three.js and `<canvas>` are completely unmounted (0 GPU draw calls).
+   - High-contrast editorial layout renders immediately.
+   - All 7 domains are directly accessible via section links and navigation shortcuts.
+
+---
+
+## 4. Environment Configuration
 
 Copy `.env.example` to `.env.local` for local development:
 ```bash
@@ -45,12 +72,16 @@ cp .env.example .env.local
 - `SUPABASE_SERVICE_ROLE_KEY`: Server-only high-privilege key (never expose to client).
 - `PREVIEW_SECRET`: Secret token for accessing Next.js Draft Mode preview.
 
+> [!NOTE]
 > **Resilience Guarantee**: If Supabase variables are left empty during initial development, THE REALM seamlessly falls back to bundled static content in `src/content/`. The application will never crash or present an error screen due to missing database credentials.
 
 ---
 
-## 4. Route Group Boundaries & Bundle Discipline
+## 5. Route Group Boundaries & Bundle Discipline
 
 The application strictly isolates public and administrative code using Next.js Route Groups:
-- **`src/app/(public)`**: Public portfolio pages. Bundles 3D graphics libraries (Three.js, R3F, GSAP). Excludes all admin and form libraries.
+- **`src/app/(public)`**: Public portfolio pages housing both Explore Mode and Professional Mode.
+  - Three.js, R3F, and Drei are dynamically loaded strictly when Explore Mode is active.
+  - Zero admin or CMS libraries are bundled into public routes.
+  - Public initial First Load JS must remain $< 160\text{kB}$ ($< 115\text{kB}$ in Professional Mode).
 - **`src/app/(admin)`**: Private administrative CMS. Bundles data tables, forms, and administrative controls. Excludes all 3D canvas libraries.

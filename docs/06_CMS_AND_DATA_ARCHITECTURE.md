@@ -8,9 +8,11 @@
 
 ## 1. Dual Experience System Architecture
 
-**THE REALM** is engineered as a unified Next.js application housing two strictly separated experiences:
-1. **The Public Portfolio**: An immersive, cinematic, story-driven 3D and 2D engineering documentary.
-2. **The Private Admin CMS**: A high-efficiency, secure administrative dashboard designed for content management, forensic case study authoring, media orchestration, and site configuration without touching code.
+**THE REALM** is engineered as a unified Next.js application housing two strictly separated application tiers:
+1. **The Public Portfolio**: A unified public experience providing two complementary presentation modes over the same verified content:
+   - **Mode A: Explore Mode (Primary Experience):** A third-person, freely explorable 3D architectural world with physical portals, follow camera, and interactive terminal discoveries.
+   - **Mode B: Professional Mode (Direct Access):** An editorial, high-speed, accessible document view (zero Three.js overhead) engineered for rapid recruiter evaluation.
+2. **The Private Admin CMS**: A high-efficiency, secure administrative dashboard designed for content management, forensic case study authoring, media orchestration, and site configuration without touching code. Both public modes consume the identical verified data layer.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
@@ -18,17 +20,17 @@
 ├───────────────────────────────────────────┬────────────────────────────────────────────┤
 │         PUBLIC PORTFOLIO (Client)         │            ADMIN CMS (Private)             │
 │   Route Group: src/app/(public)/          │      Route Group: src/app/(admin)/         │
-│   • /                                     │      • /admin/login                        │
+│   • / (Explore Mode & Professional Mode)  │      • /admin/login                        │
 │   • /projects                             │      • /admin (Dashboard Telemetry)        │
 │   • /projects/[slug]                      │      • /admin/projects (CRUD & Workflow)   │
-│   • /resume                               │      • /admin/skills (Honesty Matrix)      │
+│   • /resume (ATS Printable CV)            │      • /admin/skills (Honesty Matrix)      │
 │   • /api/preview (Draft Mode Engine)      │      • /admin/profile                      │
 │   • /api/exit-preview                     │      • /admin/timeline                     │
 │                                           │      • /admin/engineering (ADR Studio)     │
-│   Dependencies: R3F, Three.js, GSAP       │      • /admin/media (Asset Manager)        │
-│   Zero Admin/CMS bundle contamination     │      • /admin/settings                     │
-│                                           │      Dependencies: Table/Form/UI Controls  │
-│                                           │      Zero 3D/Canvas contamination          │
+│   Explore: R3F, Three.js, Follow Camera   │      • /admin/media (Asset Manager)        │
+│   Professional: Zero 3D / Zero GPU Draw   │      • /admin/settings                     │
+│   Shared Typed Data Layer: src/content/   │      Dependencies: Table/Form/UI Controls  │
+│   Zero Admin/CMS bundle contamination     │      Zero 3D/Canvas contamination          │
 └───────────────────────────────────────────┴────────────────────────────────────────────┘
                                      │
                      ┌───────────────┴───────────────┐
