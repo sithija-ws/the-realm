@@ -108,15 +108,19 @@ describe('Phase 3: General Proximity Interaction & Portal Framework', () => {
     assert.equal(match, null);
   });
 
-  test('Approaching Threshold Waystone detects non-portal discovery interactable', () => {
+  test('Approaching Courtyard discovery artifact detects non-portal discovery interactable', () => {
     const courtyard = getWorldDefinition('gate-courtyard');
-    const waystone = courtyard.interactables.find((i) => i.id === 'waystone-threshold');
-    assert.ok(waystone);
+    const discoveryNode = courtyard.interactables.find((i) => i.kind === 'discovery');
+    assert.ok(discoveryNode);
 
-    const match = findNearestInteractable(waystone.x + 1.1, waystone.z, courtyard.interactables);
+    const match = findNearestInteractable(
+      discoveryNode.x + 1.1,
+      discoveryNode.z,
+      courtyard.interactables
+    );
     assert.ok(match);
     assert.equal(match.interactable.kind, 'discovery');
-    assert.ok(match.interactable.inspectionNote);
+    assert.ok(match.interactable.discoveryId);
   });
 
   test('Disabled portals are ignored by proximity solver', () => {

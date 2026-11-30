@@ -1,7 +1,7 @@
 // ==============================================================================
-// THE REALM — Phase 3: Exploration World Engine Host & HUD
-// Multi-world 3D exploration canvas, proximity interactions, portal transitions,
-// mobile touch controls, WebGL recovery, and persistent Professional Mode exit.
+// THE REALM — Phase 4: Explore Mode World Engine, Discovery & Portal Host
+// Coordinates third-person locomotion, multi-world transitions, narrative
+// discovery overlays, strict input locking, and Professional Mode exit.
 // ==============================================================================
 
 'use client';
@@ -11,6 +11,11 @@ import Link from 'next/link';
 import { Canvas } from '@react-three/fiber';
 import { useDeviceTier } from '@/hooks/useDeviceTier';
 import { exploreInput, resetExploreInput } from '@/lib/explore/inputState';
+import {
+  canActivateInteractable,
+  isPlayerInputLocked,
+  resolveDiscoveryForInteractable,
+} from '@/lib/explore/interactionSafety';
 import type { ProximityMatch } from '@/lib/explore/interactionSystem';
 import {
   createInitialTransitionState,
@@ -19,7 +24,9 @@ import {
 } from '@/lib/explore/transitionManager';
 import { getWorldDefinition } from '@/lib/explore/worldRegistry';
 import type { SpawnPoint, WorldId, WorldInteractable } from '@/lib/explore/worldTypes';
+import type { DiscoveryEntry } from '@/types/discovery';
 import type { PerformanceTier } from '@/types/store';
+import { DiscoveryOverlay } from './DiscoveryOverlay';
 import { ThirdPersonController } from './ThirdPersonController';
 import { TouchControls } from './TouchControls';
 import { preloadWorldModule, WorldSceneHost } from './world/WorldSceneHost';
@@ -68,11 +75,12 @@ export function ExploreExperience() {
   const [transitionRevision, setTransitionRevision] = useState(0);
   const [transitionPhase, setTransitionPhase] = useState<TransitionPhase>('idle');
   const [transitionLabel, setTransitionLabel] = useState<string>('');
-  const [transitionError, setTransitionError] = useState<string | null>(null);
+  const [systemNotice, setSystemNotice] = useState<string | null>(null);
 
-  // Proximity Interaction State
+  // Proximity & Narrative Discovery State
   const [nearbyInteractable, setNearbyInteractable] = useState<WorldInteractable | null>(null);
-  const [activeInspection, setActiveInspection] = useState<WorldInteractable | null>(null);
+  const [activeDiscovery, setActiveDiscovery] = useState<DiscoveryEntry | null>(null);
+  const [visitedDiscoveryIds, setVisitedDiscoveryIds] = useState<Set<string>>(() => new Set());
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const isDraggingLookRef = useRef(false);
@@ -83,7 +91,12 @@ export function ExploreExperience() {
   const activeWorld = useMemo(() => getWorldDefinition(activeWorldId), [activeWorldId]);
   const activeTier: PerformanceTier =
     manualTier ?? (profile.tier === 'tier-0' ? 'tier-1' : profile.tier);
+
   const isTransitioning = transitionPhase !== 'idle';
+  const isLocked = isPlayerInputLocked({
+    isTransitioning,
+    activeDiscoveryId: activeDiscovery?.id ?? null,
+  });
 
   // Detect touch support cleanly on client
   useEffect(() => {
@@ -114,22 +127,31 @@ export function ExploreExperience() {
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, []);
 
-  // Interaction Trigger Handler (Supports Portals + Waystone/Terminal Nodes)
+  const handleCloseDiscovery = useCallback(() => {
+    resetExploreInput();
+    isDraggingLookRef.current = false;
+    setActiveDiscovery(null);
+  }, []);
+
+  // Interaction Trigger Handler (Guarded against conflicts & invalid discovery data)
   const triggerInteraction = useCallback(
     async (target: WorldInteractable | null) => {
-      if (!target || transitionLockRef.current) return;
+      if (transitionLockRef.current) return;
 
-      // Toggle closed if inspection card is already showing
-      if (activeInspection && activeInspection.id === target.id) {
-        setActiveInspection(null);
+      const guardState = {
+        isTransitioning,
+        activeDiscoveryId: activeDiscovery?.id ?? null,
+      };
+
+      if (!canActivateInteractable(target, guardState) || !target) {
         return;
       }
 
       if (target.kind === 'portal' && target.portalConfig) {
         transitionLockRef.current = true;
-        setActiveInspection(null);
+        setActiveDiscovery(null);
         setNearbyInteractable(null);
-        setTransitionError(null);
+        setSystemNotice(null);
 
         const targetWorldDef = getWorldDefinition(target.portalConfig.targetWorldId);
         setTransitionLabel(targetWorldDef.name);
@@ -144,45 +166,68 @@ export function ExploreExperience() {
             setTransitionRevision((rev) => rev + 1);
           },
           onError: (msg) => {
-            setTransitionError(msg);
+            setSystemNotice(msg);
           },
         });
 
         transitionLockRef.current = false;
-      } else {
-        // Non-portal inspection interaction (Waystone / Terminal)
-        resetExploreInput();
-        setActiveInspection(target);
+        return;
       }
+
+      // Resolve Narrative Discovery Entry
+      const entry = resolveDiscoveryForInteractable(target);
+      if (!entry) {
+        console.warn('[THE REALM] Missing or invalid discovery definition for:', target.id);
+        setSystemNotice(`Unable to resolve discovery archive "${target.title}".`);
+        return;
+      }
+
+      // Lock movement/camera, release pointer lock cleanly so user can read & click UI
+      resetExploreInput();
+      isDraggingLookRef.current = false;
+      if (document.pointerLockElement) {
+        try {
+          document.exitPointerLock();
+        } catch {
+          // Ignore pointer lock exit issues
+        }
+      }
+
+      setVisitedDiscoveryIds((prev) => {
+        if (prev.has(entry.id)) return prev;
+        const next = new Set(prev);
+        next.add(entry.id);
+        return next;
+      });
+      setActiveDiscovery(entry);
     },
-    [activeInspection, profile.isReducedMotion]
+    [activeDiscovery?.id, isTransitioning, profile.isReducedMotion]
   );
 
-  // Close inspection modal automatically if player walks away
+  // Sync proximity readout when player moves (only updates if unlocked)
   const handleProximityChange = useCallback((match: ProximityMatch | null) => {
     setNearbyInteractable(match?.interactable ?? null);
-    if (!match) {
-      setActiveInspection(null);
-    }
   }, []);
 
-  // Keyboard bindings (WASD, Arrows, Shift Sprint, E Interact, Escape Dismiss)
+  // Keyboard bindings (WASD, Arrows, Shift, E Interact)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
-      if (e.code === 'KeyE' && !e.repeat) {
-        if (activeInspection) {
-          setActiveInspection(null);
-        } else if (nearbyInteractable && !transitionLockRef.current) {
-          void triggerInteraction(nearbyInteractable);
+      // While a discovery modal is open, DiscoveryOverlay handles Escape/E dismissal
+      // and locomotion keys must remain strictly locked.
+      if (isLocked) {
+        if (e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+          e.preventDefault();
         }
         return;
       }
 
-      if (e.code === 'Escape' && activeInspection) {
-        setActiveInspection(null);
+      if (e.code === 'KeyE' && !e.repeat) {
+        if (nearbyInteractable && !transitionLockRef.current) {
+          void triggerInteraction(nearbyInteractable);
+        }
         return;
       }
 
@@ -253,9 +298,9 @@ export function ExploreExperience() {
       window.removeEventListener('blur', onBlur);
       resetExploreInput();
     };
-  }, [activeInspection, nearbyInteractable, triggerInteraction]);
+  }, [isLocked, nearbyInteractable, triggerInteraction]);
 
-  // Pointer Lock & Mouse Look listeners
+  // Pointer Lock & Mouse Look listeners (blocked while discovery/transition locked)
   useEffect(() => {
     const onPointerLockChange = () => {
       const locked = document.pointerLockElement === viewportRef.current;
@@ -263,7 +308,7 @@ export function ExploreExperience() {
     };
 
     const onMouseMove = (e: MouseEvent) => {
-      if (transitionLockRef.current) return;
+      if (transitionLockRef.current || activeDiscovery !== null) return;
       if (document.pointerLockElement === viewportRef.current) {
         exploreInput.lookDeltaX += e.movementX * 0.0032;
         exploreInput.lookDeltaY += e.movementY * 0.0026;
@@ -292,11 +337,11 @@ export function ExploreExperience() {
         try {
           document.exitPointerLock();
         } catch {
-          // Ignore unmount pointer lock release errors
+          // Ignore unmount pointer lock errors
         }
       }
     };
-  }, []);
+  }, [activeDiscovery]);
 
   // WebGL context loss listener
   useEffect(() => {
@@ -313,6 +358,7 @@ export function ExploreExperience() {
   }, []);
 
   const togglePointerLock = useCallback(() => {
+    if (isLocked) return;
     if (document.pointerLockElement === viewportRef.current) {
       document.exitPointerLock();
     } else if (viewportRef.current?.requestPointerLock) {
@@ -325,7 +371,7 @@ export function ExploreExperience() {
         // Fallback silently to drag-to-look
       }
     }
-  }, []);
+  }, [isLocked]);
 
   const handleTelemetryUpdate = useCallback((x: number, z: number, _yaw: number, speed: number) => {
     if (telemetryDomRef.current) {
@@ -452,7 +498,11 @@ export function ExploreExperience() {
           <div
             ref={viewportRef}
             onMouseDown={(e) => {
-              if (e.button === 0 && document.pointerLockElement !== viewportRef.current) {
+              if (
+                !isLocked &&
+                e.button === 0 &&
+                document.pointerLockElement !== viewportRef.current
+              ) {
                 isDraggingLookRef.current = true;
                 lastMouseRef.current = { x: e.clientX, y: e.clientY };
               }
@@ -476,6 +526,7 @@ export function ExploreExperience() {
                 tier={activeTier}
                 isReducedMotion={profile.isReducedMotion}
                 activeInteractableId={nearbyInteractable?.id ?? null}
+                visitedDiscoveryIds={visitedDiscoveryIds}
                 isTransitioning={isTransitioning}
               />
               <ThirdPersonController
@@ -483,6 +534,7 @@ export function ExploreExperience() {
                 spawnPoint={activeSpawn}
                 transitionRevision={transitionRevision}
                 isTransitioning={isTransitioning}
+                isInputLocked={isLocked}
                 castShadow={activeTier !== 'tier-1'}
                 isReducedMotion={profile.isReducedMotion}
                 isMobile={isTouchDevice}
@@ -493,14 +545,14 @@ export function ExploreExperience() {
             </Canvas>
           </div>
 
-          {isTouchDevice && !isTransitioning && (
+          {isTouchDevice && !isLocked && (
             <TouchControls onFirstMove={() => setHasMoved(true)} />
           )}
         </ExploreErrorBoundary>
       )}
 
-      {/* Contextual Proximity Interaction Prompt (Portals & Discovery Nodes) */}
-      {!webglError && nearbyInteractable && !isTransitioning && !activeInspection && (
+      {/* Contextual Proximity Interaction Prompt (Portals & Discoveries) */}
+      {!webglError && nearbyInteractable && !isLocked && (
         <div
           role="region"
           aria-live="polite"
@@ -524,42 +576,27 @@ export function ExploreExperience() {
         </div>
       )}
 
-      {/* Non-Portal Architectural Inspection Card (Waystone / Terminal Demo) */}
-      {activeInspection && !isTransitioning && (
-        <div
-          role="dialog"
-          aria-label={activeInspection.title}
-          className="fixed bottom-16 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-md p-5 rounded-xl border border-[#f59e0b]/60 bg-[#0c0d12]/95 backdrop-blur-md shadow-2xl flex flex-col gap-3 font-mono"
-        >
-          <div className="flex items-center justify-between border-b border-[#26262e] pb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#f59e0b]">
-              {activeInspection.title}
-            </span>
-            <button
-              type="button"
-              onClick={() => setActiveInspection(null)}
-              className="text-xs text-[#9ca3af] hover:text-white px-2 py-0.5 rounded border border-[#26262e]"
-            >
-              Close [E]
-            </button>
-          </div>
-          <p className="text-xs text-[#d4d4d8] leading-relaxed font-sans">
-            {activeInspection.inspectionNote}
-          </p>
-        </div>
+      {/* Narrative Discovery Modal Presentation */}
+      {activeDiscovery && !isTransitioning && (
+        <DiscoveryOverlay
+          entry={activeDiscovery}
+          isReducedMotion={profile.isReducedMotion}
+          onClose={handleCloseDiscovery}
+        />
       )}
 
-      {/* Transition Error Banner */}
-      {transitionError && (
+      {/* Transition or Discovery Error Banner */}
+      {systemNotice && (
         <div
           role="alert"
           className="fixed top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded border border-rose-500/60 bg-[#181014] text-xs font-mono text-rose-300 flex items-center gap-3"
         >
-          <span>{transitionError}</span>
+          <span>{systemNotice}</span>
           <button
             type="button"
-            onClick={() => setTransitionError(null)}
+            onClick={() => setSystemNotice(null)}
             className="text-white hover:text-rose-200"
+            aria-label="Dismiss alert"
           >
             ✕
           </button>
@@ -582,7 +619,7 @@ export function ExploreExperience() {
       </div>
 
       {/* Minimal Bottom Control Hint Pill */}
-      {!webglError && (
+      {!webglError && !activeDiscovery && (
         <div
           aria-live="polite"
           className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity duration-700 ${
@@ -599,7 +636,7 @@ export function ExploreExperience() {
             </span>
             <span className="text-[#3f3f46]">•</span>
             <span>
-              <strong className="text-[#ff5c00]">E</strong> Interact
+              <strong className="text-[#ff5c00]">E</strong> Discover / Portal
             </span>
             <span className="text-[#3f3f46]">•</span>
             <span>

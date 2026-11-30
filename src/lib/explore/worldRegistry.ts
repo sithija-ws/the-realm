@@ -1,14 +1,16 @@
 // ==============================================================================
 // THE REALM — World Registry & Modular Environment Definitions
-// Defines Gate Courtyard (expanded) and Obsidian Sanctum (destination prototype).
+// Defines Gate Courtyard and Obsidian Sanctum with integrated Discovery Nodes.
 // ==============================================================================
 
 import {
   buildArenaColliders,
   PLAYER_RADIUS,
   type ArenaBlockSpec,
+  type ColliderBox,
 } from './arenaLayout';
 import { resolveCharacterCollision } from './collision';
+import { getDiscoveryById } from './discoverySystem';
 import type {
   PortalConfig,
   SpawnPoint,
@@ -18,7 +20,6 @@ import type {
 } from './worldTypes';
 
 function buildPortalJambBlocks(portal: PortalConfig): ArenaBlockSpec[] {
-  // Orient left/right portal jamb colliders according to portal rotationY
   const cos = Math.cos(portal.rotationY);
   const sin = Math.sin(portal.rotationY);
   const offset = 1.65;
@@ -48,7 +49,6 @@ function buildPortalJambBlocks(portal: PortalConfig): ArenaBlockSpec[] {
 }
 
 function portalToInteractable(portal: PortalConfig): WorldInteractable {
-  // Position trigger slightly in front of portal threshold along local +Z
   const sin = Math.sin(portal.rotationY);
   const cos = Math.cos(portal.rotationY);
   const triggerX = portal.x + sin * 0.9;
@@ -68,8 +68,45 @@ function portalToInteractable(portal: PortalConfig): WorldInteractable {
   };
 }
 
+function discoveryToInteractable(
+  discoveryId: string,
+  x: number,
+  z: number,
+  rotationY = 0,
+  radius = 2.75
+): WorldInteractable {
+  const entry = getDiscoveryById(discoveryId);
+  return {
+    id: discoveryId,
+    kind: 'discovery',
+    title: entry?.title ?? 'Architectural Artifact',
+    actionLabel: entry ? `Inspect: ${entry.title}` : 'Inspect Artifact',
+    x,
+    y: 0,
+    z,
+    rotationY,
+    radius,
+    priority: 1,
+    discoveryId,
+  };
+}
+
+function buildDiscoveryColliders(interactables: WorldInteractable[]): ColliderBox[] {
+  return interactables
+    .filter((i) => i.kind === 'discovery')
+    .map((item) => ({
+      id: `${item.id}-collider`,
+      minX: item.x - 0.52,
+      maxX: item.x + 0.52,
+      minY: item.y,
+      maxY: item.y + 2.2,
+      minZ: item.z - 0.52,
+      maxZ: item.z + 0.52,
+    }));
+}
+
 // ------------------------------------------------------------------------------
-// WORLD 1: Gate Courtyard (Expanded Phase 3 Entrance Environment)
+// WORLD 1: Gate Courtyard (Threshold Realm)
 // ------------------------------------------------------------------------------
 const GATE_PORTALS: PortalConfig[] = [
   {
@@ -90,10 +127,17 @@ const GATE_PORTALS: PortalConfig[] = [
 
 const GATE_STRUCTURES: ArenaBlockSpec[] = [
   // Central Forge Obelisk Plinth
-  { id: 'courtyard-landmark-plinth', kind: 'landmark', x: 0, y: 0, z: -2, width: 5.0, height: 1.25, depth: 5.0, amberAccent: true },
-
-  // Threshold Waystone Base (non-portal interactable collision)
-  { id: 'waystone-threshold-base', kind: 'monolith', x: -4.4, y: 0, z: 11.5, width: 0.9, height: 1.15, depth: 0.9 },
+  {
+    id: 'courtyard-landmark-plinth',
+    kind: 'landmark',
+    x: 0,
+    y: 0,
+    z: -2,
+    width: 5.0,
+    height: 1.25,
+    depth: 5.0,
+    amberAccent: true,
+  },
 
   // Symmetrical Avenue Colonnade (8 Pillars)
   { id: 'pillar-w1', kind: 'pillar', x: -6.2, y: 0, z: 10, width: 1.25, height: 6.8, depth: 1.25, amberAccent: true },
@@ -105,19 +149,19 @@ const GATE_STRUCTURES: ArenaBlockSpec[] = [
   { id: 'pillar-w4', kind: 'pillar', x: -6.2, y: 0, z: -13, width: 1.25, height: 6.8, depth: 1.25, amberAccent: true },
   { id: 'pillar-e4', kind: 'pillar', x: 6.2, y: 0, z: -13, width: 1.25, height: 6.8, depth: 1.25, amberAccent: true },
 
-  // West Wing Cloister Gallery (Distinct architectural zone with exploration corridor)
+  // West Wing Cloister Gallery
   { id: 'wall-west-gallery-inner', kind: 'wall', x: -13.5, y: 0, z: 4, width: 1.2, height: 4.6, depth: 11.5, amberAccent: true },
   { id: 'wall-west-gallery-baffle', kind: 'wall', x: -18.5, y: 0, z: -6, width: 9.0, height: 3.9, depth: 1.2 },
   { id: 'monolith-west-plinth-n', kind: 'monolith', x: -20.5, y: 0, z: -14.5, width: 3.4, height: 5.5, depth: 3.4, amberAccent: true },
   { id: 'monolith-west-plinth-s', kind: 'monolith', x: -19.5, y: 0, z: 15.5, width: 3.2, height: 3.0, depth: 3.2 },
 
-  // East Wing Monolith Garden (Stepped spatial silhouettes)
+  // East Wing Monolith Garden
   { id: 'wall-east-gallery-inner', kind: 'wall', x: 13.5, y: 0, z: 4, width: 1.2, height: 4.6, depth: 11.5, amberAccent: true },
   { id: 'wall-east-gallery-baffle', kind: 'wall', x: 18.5, y: 0, z: -6, width: 9.0, height: 3.9, depth: 1.2 },
   { id: 'monolith-east-plinth-n', kind: 'monolith', x: 20.5, y: 0, z: -14.5, width: 3.4, height: 5.5, depth: 3.4, amberAccent: true },
   { id: 'monolith-east-plinth-s', kind: 'monolith', x: 19.5, y: 0, z: 15.5, width: 3.2, height: 3.0, depth: 3.2 },
 
-  // Northern Portal Terrace Flanking Buttresses (guides sightlines toward Portal)
+  // Northern Portal Terrace Flanking Buttresses
   { id: 'wall-north-wing-w', kind: 'wall', x: -9.5, y: 0, z: -19.5, width: 8.5, height: 5.2, depth: 1.4 },
   { id: 'wall-north-wing-e', kind: 'wall', x: 9.5, y: 0, z: -19.5, width: 8.5, height: 5.2, depth: 1.4 },
 
@@ -131,19 +175,8 @@ const GATE_STRUCTURES: ArenaBlockSpec[] = [
 
 const GATE_INTERACTABLES: WorldInteractable[] = [
   ...GATE_PORTALS.map(portalToInteractable),
-  {
-    id: 'waystone-threshold',
-    kind: 'discovery',
-    title: 'Threshold Waystone',
-    actionLabel: 'Inspect Threshold Waystone',
-    x: -4.4,
-    y: 0,
-    z: 11.5,
-    radius: 2.6,
-    priority: 1,
-    inspectionNote:
-      'Outer Gate Courtyard // Walk north past the Forge Obelisk to discover the Portal leading into the Obsidian Sanctum.',
-  },
+  discoveryToInteractable('discovery-the-vision', -4.2, 12.2, 0.35, 2.8),
+  discoveryToInteractable('discovery-the-origin', 4.6, 4.5, -0.45, 2.8),
 ];
 
 const GATE_COURTYARD_WORLD: WorldDefinition = {
@@ -158,7 +191,10 @@ const GATE_COURTYARD_WORLD: WorldDefinition = {
     'from-sanctum': { id: 'from-sanctum', x: 0, y: 0, z: -13.0, yaw: Math.PI },
   },
   structures: GATE_STRUCTURES,
-  colliders: buildArenaColliders(GATE_STRUCTURES),
+  colliders: [
+    ...buildArenaColliders(GATE_STRUCTURES),
+    ...buildDiscoveryColliders(GATE_INTERACTABLES),
+  ],
   portals: GATE_PORTALS,
   interactables: GATE_INTERACTABLES,
   atmosphere: {
@@ -176,7 +212,7 @@ const GATE_COURTYARD_WORLD: WorldDefinition = {
 };
 
 // ------------------------------------------------------------------------------
-// WORLD 2: Obsidian Sanctum Antechamber (Destination Prototype Realm)
+// WORLD 2: Obsidian Sanctum Antechamber (Inner Vault)
 // ------------------------------------------------------------------------------
 const SANCTUM_PORTALS: PortalConfig[] = [
   {
@@ -186,7 +222,7 @@ const SANCTUM_PORTALS: PortalConfig[] = [
     x: 0,
     y: 0,
     z: 13.5,
-    rotationY: Math.PI, // Faces -Z into the Sanctum
+    rotationY: Math.PI,
     interactionRadius: 3.3,
     targetWorldId: 'gate-courtyard',
     targetSpawnId: 'from-sanctum',
@@ -196,17 +232,24 @@ const SANCTUM_PORTALS: PortalConfig[] = [
 ];
 
 const SANCTUM_STRUCTURES: ArenaBlockSpec[] = [
-  // Central Astrolabe Plinth (Low circular-feel stepped anchor)
-  { id: 'sanctum-astrolabe-plinth', kind: 'landmark', x: 0, y: 0, z: -2.0, width: 3.8, height: 1.05, depth: 3.8, amberAccent: true },
+  // Central Astrolabe Plinth
+  {
+    id: 'sanctum-astrolabe-plinth',
+    kind: 'landmark',
+    x: 0,
+    y: 0,
+    z: -2.0,
+    width: 3.8,
+    height: 1.05,
+    depth: 3.8,
+    amberAccent: true,
+  },
 
-  // Four Framing Chamber Monoliths surrounding the Vault
+  // Four Framing Chamber Monoliths
   { id: 'sanctum-monolith-nw', kind: 'monolith', x: -7.5, y: 0, z: -7.5, width: 1.8, height: 7.4, depth: 1.8, amberAccent: true },
   { id: 'sanctum-monolith-ne', kind: 'monolith', x: 7.5, y: 0, z: -7.5, width: 1.8, height: 7.4, depth: 1.8, amberAccent: true },
   { id: 'sanctum-monolith-sw', kind: 'monolith', x: -7.5, y: 0, z: 4.5, width: 1.8, height: 6.2, depth: 1.8 },
   { id: 'sanctum-monolith-se', kind: 'monolith', x: 7.5, y: 0, z: 4.5, width: 1.8, height: 6.2, depth: 1.8 },
-
-  // North Resonance Terminal Plinth
-  { id: 'sanctum-terminal-pedestal', kind: 'monolith', x: 0, y: 0, z: -11.5, width: 1.2, height: 1.15, depth: 1.2 },
 
   // Wing Chamber Alcove Screens
   { id: 'sanctum-wall-w', kind: 'wall', x: -12.5, y: 0, z: -1.5, width: 1.1, height: 4.4, depth: 9.0, amberAccent: true },
@@ -218,19 +261,9 @@ const SANCTUM_STRUCTURES: ArenaBlockSpec[] = [
 
 const SANCTUM_INTERACTABLES: WorldInteractable[] = [
   ...SANCTUM_PORTALS.map(portalToInteractable),
-  {
-    id: 'sanctum-resonance-node',
-    kind: 'terminal',
-    title: 'Sanctum Resonance Terminal',
-    actionLabel: 'Inspect Sanctum Telemetry',
-    x: 0,
-    y: 0,
-    z: -11.5,
-    radius: 2.8,
-    priority: 1,
-    inspectionNote:
-      'Destination Prototype Loaded // Previous courtyard geometry unmounted cleanly. Return via the south Forge Amber Portal.',
-  },
+  discoveryToInteractable('discovery-first-spark', -5.2, -1.5, 0.65, 2.8),
+  discoveryToInteractable('discovery-engineering-mindset', 5.2, -1.5, -0.65, 2.8),
+  discoveryToInteractable('discovery-next-horizon', 0, -11.5, 0, 2.9),
 ];
 
 const SANCTUM_ANTECHAMBER_WORLD: WorldDefinition = {
@@ -244,7 +277,10 @@ const SANCTUM_ANTECHAMBER_WORLD: WorldDefinition = {
     'from-courtyard': { id: 'from-courtyard', x: 0, y: 0, z: 6.2, yaw: 0 },
   },
   structures: SANCTUM_STRUCTURES,
-  colliders: buildArenaColliders(SANCTUM_STRUCTURES),
+  colliders: [
+    ...buildArenaColliders(SANCTUM_STRUCTURES),
+    ...buildDiscoveryColliders(SANCTUM_INTERACTABLES),
+  ],
   portals: SANCTUM_PORTALS,
   interactables: SANCTUM_INTERACTABLES,
   atmosphere: {
@@ -261,9 +297,6 @@ const SANCTUM_ANTECHAMBER_WORLD: WorldDefinition = {
   },
 };
 
-// ------------------------------------------------------------------------------
-// World Registry API
-// ------------------------------------------------------------------------------
 export const WORLD_REGISTRY: Record<WorldId, WorldDefinition> = {
   'gate-courtyard': GATE_COURTYARD_WORLD,
   'sanctum-antechamber': SANCTUM_ANTECHAMBER_WORLD,
@@ -277,10 +310,6 @@ export function getWorldDefinition(id: WorldId): WorldDefinition {
   return world;
 }
 
-/**
- * Resolves a spawn point in the target world and guarantees it lies outside all
- * obstacle colliders and strictly within playable world bounds.
- */
 export function resolveSafeSpawn(world: WorldDefinition, spawnId?: string): SpawnPoint {
   const candidate =
     (spawnId && world.spawns[spawnId]) || world.spawns[world.defaultSpawnId];

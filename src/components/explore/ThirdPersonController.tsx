@@ -27,6 +27,7 @@ interface ThirdPersonControllerProps {
   spawnPoint: SpawnPoint;
   transitionRevision: number;
   isTransitioning?: boolean;
+  isInputLocked?: boolean;
   castShadow?: boolean;
   isReducedMotion?: boolean;
   isMobile?: boolean;
@@ -40,6 +41,7 @@ export function ThirdPersonController({
   spawnPoint,
   transitionRevision,
   isTransitioning = false,
+  isInputLocked = false,
   castShadow = true,
   isReducedMotion = false,
   isMobile = false,
@@ -112,8 +114,9 @@ export function ThirdPersonController({
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
     const loco = locomotionRef.current;
+    const locked = isTransitioning || isInputLocked;
 
-    if (!isTransitioning) {
+    if (!locked) {
       const axes = computeMovementAxes(exploreInput);
 
       // Consume pending mouse/touch camera look deltas
@@ -161,7 +164,7 @@ export function ThirdPersonController({
     avatarMotionRef.current.speed = loco.speed;
 
     // Evaluate proximity interactables & notify UI only on ID transitions
-    if (!isTransitioning) {
+    if (!locked) {
       const match = findNearestInteractable(loco.x, loco.z, world.interactables);
       const nextId = match?.interactable.id ?? null;
       if (nextId !== activeInteractableIdRef.current) {

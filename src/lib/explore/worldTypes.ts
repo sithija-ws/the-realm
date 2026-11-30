@@ -41,9 +41,11 @@ export interface WorldInteractable {
   x: number;
   y: number;
   z: number;
+  rotationY?: number;
   radius: number;
   priority?: number;
   portalConfig?: PortalConfig;
+  discoveryId?: string;
   inspectionNote?: string;
 }
 

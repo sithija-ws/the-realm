@@ -35,6 +35,7 @@ interface WorldSceneHostProps {
   tier: PerformanceTier;
   isReducedMotion: boolean;
   activeInteractableId: string | null;
+  visitedDiscoveryIds: ReadonlySet<string>;
   isTransitioning: boolean;
 }
 
@@ -43,6 +44,7 @@ export function WorldSceneHost({
   tier,
   isReducedMotion,
   activeInteractableId,
+  visitedDiscoveryIds,
   isTransitioning,
 }: WorldSceneHostProps) {
   return (
@@ -53,6 +55,7 @@ export function WorldSceneHost({
           tier={tier}
           isReducedMotion={isReducedMotion}
           activeInteractableId={activeInteractableId}
+          visitedDiscoveryIds={visitedDiscoveryIds}
           isTransitioning={isTransitioning}
         />
       )}
@@ -62,6 +65,7 @@ export function WorldSceneHost({
           tier={tier}
           isReducedMotion={isReducedMotion}
           activeInteractableId={activeInteractableId}
+          visitedDiscoveryIds={visitedDiscoveryIds}
           isTransitioning={isTransitioning}
         />
       )}

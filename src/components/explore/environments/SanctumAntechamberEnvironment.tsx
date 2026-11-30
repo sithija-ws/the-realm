@@ -13,10 +13,10 @@ import type { EnvironmentSceneProps } from './GateCourtyardEnvironment';
 import {
   ArchitecturalStructures,
   InstancedEmbers,
-  WaystoneTerminalNode,
   WorldAtmosphereAndLighting,
   WorldFloorAndBounds,
 } from '../world/SharedWorldPrimitives';
+import { WorldDiscoveryArtifacts } from '../world/DiscoveryArtifact';
 import { PortalStructure } from '../world/PortalStructure';
 
 function AstrolabeVaultRelic({ isReducedMotion }: { isReducedMotion: boolean }) {
@@ -107,10 +107,10 @@ export function SanctumAntechamberEnvironment({
   tier,
   isReducedMotion,
   activeInteractableId,
+  visitedDiscoveryIds,
   isTransitioning,
 }: EnvironmentSceneProps) {
   const emberCount = world.atmosphere.emberCountByTier[tier === 'tier-0' ? 'tier-1' : tier];
-  const terminal = world.interactables.find((i) => i.id === 'sanctum-resonance-node');
 
   return (
     <group name="World-SanctumAntechamber">
@@ -147,14 +147,13 @@ export function SanctumAntechamberEnvironment({
       <ArchitecturalStructures structures={world.structures} tier={tier} accentColor="#38bdf8" />
       <AstrolabeVaultRelic isReducedMotion={isReducedMotion} />
 
-      {terminal && (
-        <WaystoneTerminalNode
-          interactable={terminal}
-          isActiveProximity={activeInteractableId === terminal.id}
-          isReducedMotion={isReducedMotion}
-          accentColor="#38bdf8"
-        />
-      )}
+      <WorldDiscoveryArtifacts
+        interactables={world.interactables}
+        activeInteractableId={activeInteractableId}
+        visitedDiscoveryIds={visitedDiscoveryIds}
+        tier={tier}
+        isReducedMotion={isReducedMotion}
+      />
 
       {world.portals.map((portal) => (
         <PortalStructure

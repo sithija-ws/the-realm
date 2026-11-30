@@ -14,10 +14,10 @@ import type { PerformanceTier } from '@/types/store';
 import {
   ArchitecturalStructures,
   InstancedEmbers,
-  WaystoneTerminalNode,
   WorldAtmosphereAndLighting,
   WorldFloorAndBounds,
 } from '../world/SharedWorldPrimitives';
+import { WorldDiscoveryArtifacts } from '../world/DiscoveryArtifact';
 import { PortalStructure } from '../world/PortalStructure';
 
 export interface EnvironmentSceneProps {
@@ -25,6 +25,7 @@ export interface EnvironmentSceneProps {
   tier: PerformanceTier;
   isReducedMotion: boolean;
   activeInteractableId: string | null;
+  visitedDiscoveryIds: ReadonlySet<string>;
   isTransitioning: boolean;
 }
 
@@ -114,10 +115,10 @@ export function GateCourtyardEnvironment({
   tier,
   isReducedMotion,
   activeInteractableId,
+  visitedDiscoveryIds,
   isTransitioning,
 }: EnvironmentSceneProps) {
   const emberCount = world.atmosphere.emberCountByTier[tier === 'tier-0' ? 'tier-1' : tier];
-  const waystone = world.interactables.find((i) => i.id === 'waystone-threshold');
 
   return (
     <group name="World-GateCourtyard">
@@ -156,14 +157,13 @@ export function GateCourtyardEnvironment({
       <ArchitecturalStructures structures={world.structures} tier={tier} accentColor="#ff5c00" />
       <ForgeObeliskLandmark isReducedMotion={isReducedMotion} />
 
-      {waystone && (
-        <WaystoneTerminalNode
-          interactable={waystone}
-          isActiveProximity={activeInteractableId === waystone.id}
-          isReducedMotion={isReducedMotion}
-          accentColor="#f59e0b"
-        />
-      )}
+      <WorldDiscoveryArtifacts
+        interactables={world.interactables}
+        activeInteractableId={activeInteractableId}
+        visitedDiscoveryIds={visitedDiscoveryIds}
+        tier={tier}
+        isReducedMotion={isReducedMotion}
+      />
 
       {world.portals.map((portal) => (
         <PortalStructure
