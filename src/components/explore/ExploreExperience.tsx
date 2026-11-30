@@ -1,6 +1,7 @@
 // ==============================================================================
-// THE REALM — Phase 2: Explore Mode Experience (Client Canvas & HUD)
-// Independently loaded 3D third-person exploration world with clean fallback.
+// THE REALM — Phase 3: Exploration World Engine Host & HUD
+// Multi-world 3D exploration canvas, proximity interactions, portal transitions,
+// mobile touch controls, WebGL recovery, and persistent Professional Mode exit.
 // ==============================================================================
 
 'use client';
@@ -10,12 +11,19 @@ import Link from 'next/link';
 import { Canvas } from '@react-three/fiber';
 import { useDeviceTier } from '@/hooks/useDeviceTier';
 import { exploreInput, resetExploreInput } from '@/lib/explore/inputState';
-import { TestArenaWorld } from './TestArenaWorld';
+import type { ProximityMatch } from '@/lib/explore/interactionSystem';
+import {
+  createInitialTransitionState,
+  executePortalTransition,
+  type TransitionPhase,
+} from '@/lib/explore/transitionManager';
+import { getWorldDefinition } from '@/lib/explore/worldRegistry';
+import type { SpawnPoint, WorldId, WorldInteractable } from '@/lib/explore/worldTypes';
+import type { PerformanceTier } from '@/types/store';
 import { ThirdPersonController } from './ThirdPersonController';
 import { TouchControls } from './TouchControls';
-import type { PerformanceTier } from '@/types/store';
+import { preloadWorldModule, WorldSceneHost } from './world/WorldSceneHost';
 
-// Local Error Boundary tailored for Explore Mode with direct 2D fallback UI
 interface ExploreErrorBoundaryProps {
   children: ReactNode;
   onErrorFallback: (msg: string) => void;
@@ -53,12 +61,29 @@ export function ExploreExperience() {
   const [webglError, setWebglError] = useState<string | null>(null);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
 
+  // World Engine & Transition State
+  const initialTransition = useMemo(() => createInitialTransitionState('gate-courtyard'), []);
+  const [activeWorldId, setActiveWorldId] = useState<WorldId>(initialTransition.activeWorldId);
+  const [activeSpawn, setActiveSpawn] = useState<SpawnPoint>(initialTransition.activeSpawn);
+  const [transitionRevision, setTransitionRevision] = useState(0);
+  const [transitionPhase, setTransitionPhase] = useState<TransitionPhase>('idle');
+  const [transitionLabel, setTransitionLabel] = useState<string>('');
+  const [transitionError, setTransitionError] = useState<string | null>(null);
+
+  // Proximity Interaction State
+  const [nearbyInteractable, setNearbyInteractable] = useState<WorldInteractable | null>(null);
+  const [activeInspection, setActiveInspection] = useState<WorldInteractable | null>(null);
+
   const viewportRef = useRef<HTMLDivElement>(null);
   const isDraggingLookRef = useRef(false);
   const lastMouseRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const telemetryDomRef = useRef<HTMLSpanElement>(null);
+  const transitionLockRef = useRef(false);
 
-  const activeTier: PerformanceTier = manualTier ?? (profile.tier === 'tier-0' ? 'tier-1' : profile.tier);
+  const activeWorld = useMemo(() => getWorldDefinition(activeWorldId), [activeWorldId]);
+  const activeTier: PerformanceTier =
+    manualTier ?? (profile.tier === 'tier-0' ? 'tier-1' : profile.tier);
+  const isTransitioning = transitionPhase !== 'idle';
 
   // Detect touch support cleanly on client
   useEffect(() => {
@@ -69,14 +94,14 @@ export function ExploreExperience() {
     setIsTouchDevice(touchCapable);
   }, [profile.isMobile]);
 
-  // Monitor WebGL unavailability from device profiler
+  // Monitor WebGL unavailability
   useEffect(() => {
     if (isInitialized && !profile.isWebGLSupported) {
       setWebglError('WebGL 2/1 hardware acceleration is unavailable in this browser.');
     }
   }, [isInitialized, profile.isWebGLSupported]);
 
-  // Tab visibility: suspend Canvas frameloop when backgrounded
+  // Tab visibility suspension & input reset
   useEffect(() => {
     const handleVisibility = () => {
       const visible = !document.hidden;
@@ -89,12 +114,77 @@ export function ExploreExperience() {
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, []);
 
-  // Keyboard movement bindings (WASD + Arrow Keys + Shift)
+  // Interaction Trigger Handler (Supports Portals + Waystone/Terminal Nodes)
+  const triggerInteraction = useCallback(
+    async (target: WorldInteractable | null) => {
+      if (!target || transitionLockRef.current) return;
+
+      // Toggle closed if inspection card is already showing
+      if (activeInspection && activeInspection.id === target.id) {
+        setActiveInspection(null);
+        return;
+      }
+
+      if (target.kind === 'portal' && target.portalConfig) {
+        transitionLockRef.current = true;
+        setActiveInspection(null);
+        setNearbyInteractable(null);
+        setTransitionError(null);
+
+        const targetWorldDef = getWorldDefinition(target.portalConfig.targetWorldId);
+        setTransitionLabel(targetWorldDef.name);
+
+        await executePortalTransition(target.portalConfig, {
+          preloadWorldModule,
+          isReducedMotion: profile.isReducedMotion,
+          onPhaseChange: (phase) => setTransitionPhase(phase),
+          onWorldCommit: (nextWorldId, safeSpawn) => {
+            setActiveWorldId(nextWorldId);
+            setActiveSpawn(safeSpawn);
+            setTransitionRevision((rev) => rev + 1);
+          },
+          onError: (msg) => {
+            setTransitionError(msg);
+          },
+        });
+
+        transitionLockRef.current = false;
+      } else {
+        // Non-portal inspection interaction (Waystone / Terminal)
+        resetExploreInput();
+        setActiveInspection(target);
+      }
+    },
+    [activeInspection, profile.isReducedMotion]
+  );
+
+  // Close inspection modal automatically if player walks away
+  const handleProximityChange = useCallback((match: ProximityMatch | null) => {
+    setNearbyInteractable(match?.interactable ?? null);
+    if (!match) {
+      setActiveInspection(null);
+    }
+  }, []);
+
+  // Keyboard bindings (WASD, Arrows, Shift Sprint, E Interact, Escape Dismiss)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      // Skip if typing into any future input
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      if (e.code === 'KeyE' && !e.repeat) {
+        if (activeInspection) {
+          setActiveInspection(null);
+        } else if (nearbyInteractable && !transitionLockRef.current) {
+          void triggerInteraction(nearbyInteractable);
+        }
+        return;
+      }
+
+      if (e.code === 'Escape' && activeInspection) {
+        setActiveInspection(null);
+        return;
+      }
 
       switch (e.code) {
         case 'KeyW':
@@ -163,9 +253,9 @@ export function ExploreExperience() {
       window.removeEventListener('blur', onBlur);
       resetExploreInput();
     };
-  }, []);
+  }, [activeInspection, nearbyInteractable, triggerInteraction]);
 
-  // Pointer Lock state & mouse look listeners
+  // Pointer Lock & Mouse Look listeners
   useEffect(() => {
     const onPointerLockChange = () => {
       const locked = document.pointerLockElement === viewportRef.current;
@@ -173,6 +263,7 @@ export function ExploreExperience() {
     };
 
     const onMouseMove = (e: MouseEvent) => {
+      if (transitionLockRef.current) return;
       if (document.pointerLockElement === viewportRef.current) {
         exploreInput.lookDeltaX += e.movementX * 0.0032;
         exploreInput.lookDeltaY += e.movementY * 0.0026;
@@ -201,13 +292,13 @@ export function ExploreExperience() {
         try {
           document.exitPointerLock();
         } catch {
-          // Ignore exit lock errors during unmount
+          // Ignore unmount pointer lock release errors
         }
       }
     };
   }, []);
 
-  // WebGL context loss safety listener
+  // WebGL context loss listener
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
@@ -228,9 +319,7 @@ export function ExploreExperience() {
       try {
         const maybePromise = viewportRef.current.requestPointerLock() as unknown as Promise<void> | undefined;
         if (maybePromise && typeof maybePromise.catch === 'function') {
-          maybePromise.catch(() => {
-            // Pointer lock blocked or unsupported; drag-to-look remains active
-          });
+          maybePromise.catch(() => {});
         }
       } catch {
         // Fallback silently to drag-to-look
@@ -263,28 +352,35 @@ export function ExploreExperience() {
         role="banner"
         className="fixed top-0 left-0 w-full z-40 bg-[#070709]/85 backdrop-blur-md border-b border-[#26262e]/80 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3"
       >
-        {/* Left: Branding & Active World Readout */}
+        {/* Left: Branding & Active World Identity */}
         <div className="flex items-center gap-3 sm:gap-5 shrink-0">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5c00] shadow-[0_0_8px_#ff5c00] animate-pulse shrink-0" />
+            <span
+              className="w-2.5 h-2.5 rounded-full animate-pulse shrink-0"
+              style={{
+                backgroundColor: activeWorld.atmosphere.accentLightColor,
+                boxShadow: `0 0 8px ${activeWorld.atmosphere.accentLightColor}`,
+              }}
+            />
             <div className="flex flex-col">
               <span className="font-display text-sm font-bold tracking-tight text-[#f4ede4] whitespace-nowrap">
-                THE REALM
+                {activeWorld.name.toUpperCase()}
               </span>
               <span className="font-mono text-[9px] uppercase tracking-widest text-[#9ca3af] hidden sm:inline whitespace-nowrap">
-                EXPLORE MODE // TEST ARENA
+                {activeWorld.sectorCode}
               </span>
             </div>
           </div>
 
           <div className="hidden lg:flex items-center gap-2 pl-4 border-l border-[#26262e] font-mono text-[11px] text-[#9ca3af] whitespace-nowrap">
-            <span ref={telemetryDomRef}>POS (0.0, 12.0)  |  0.0 m/s</span>
+            <span ref={telemetryDomRef}>
+              POS ({activeSpawn.x.toFixed(1)}, {activeSpawn.z.toFixed(1)})  |  0.0 m/s
+            </span>
           </div>
         </div>
 
         {/* Right: Quality Tier, Mouse Lock Toggle, Return to Professional Mode */}
         <div className="flex items-center gap-2 sm:gap-3 font-mono text-xs shrink-0">
-          {/* Hardware Quality Adjuster */}
           <button
             type="button"
             onClick={cycleQualityTier}
@@ -297,7 +393,6 @@ export function ExploreExperience() {
             </strong>
           </button>
 
-          {/* Mouse Look Lock / Release Toggle (Desktop) */}
           {!isTouchDevice && !webglError && (
             <button
               type="button"
@@ -312,7 +407,6 @@ export function ExploreExperience() {
             </button>
           )}
 
-          {/* Persistent Dual-Mode Escape to Professional Mode */}
           <Link
             href="/"
             className="px-2.5 sm:px-3 py-1.5 rounded bg-[#ff5c00] hover:bg-[#e05200] text-white font-semibold transition-colors flex items-center gap-1.5 shadow-[0_0_12px_rgba(255,92,0,0.3)] min-h-[36px] whitespace-nowrap text-[11px] sm:text-xs"
@@ -325,10 +419,7 @@ export function ExploreExperience() {
 
       {/* Main 3D Viewport or Graceful WebGL Fallback */}
       {webglError ? (
-        <main
-          role="main"
-          className="w-full h-full flex items-center justify-center p-6 pt-20"
-        >
+        <main role="main" className="w-full h-full flex items-center justify-center p-6 pt-20">
           <div className="max-w-lg w-full p-6 sm:p-8 rounded-xl border border-[#ff5c00]/50 bg-[#111116] flex flex-col gap-4 shadow-2xl">
             <span className="font-mono text-xs uppercase tracking-widest text-[#ff5c00]">
               3D Subsystem Notice
@@ -380,21 +471,115 @@ export function ExploreExperience() {
                 depth: true,
               }}
             >
-              <TestArenaWorld tier={activeTier} isReducedMotion={profile.isReducedMotion} />
+              <WorldSceneHost
+                world={activeWorld}
+                tier={activeTier}
+                isReducedMotion={profile.isReducedMotion}
+                activeInteractableId={nearbyInteractable?.id ?? null}
+                isTransitioning={isTransitioning}
+              />
               <ThirdPersonController
+                world={activeWorld}
+                spawnPoint={activeSpawn}
+                transitionRevision={transitionRevision}
+                isTransitioning={isTransitioning}
                 castShadow={activeTier !== 'tier-1'}
                 isReducedMotion={profile.isReducedMotion}
                 isMobile={isTouchDevice}
                 onFirstMove={() => setHasMoved(true)}
+                onProximityChange={handleProximityChange}
                 onTelemetryUpdate={handleTelemetryUpdate}
               />
             </Canvas>
           </div>
 
-          {/* Mobile Touch Controls */}
-          {isTouchDevice && <TouchControls onFirstMove={() => setHasMoved(true)} />}
+          {isTouchDevice && !isTransitioning && (
+            <TouchControls onFirstMove={() => setHasMoved(true)} />
+          )}
         </ExploreErrorBoundary>
       )}
+
+      {/* Contextual Proximity Interaction Prompt (Portals & Discovery Nodes) */}
+      {!webglError && nearbyInteractable && !isTransitioning && !activeInspection && (
+        <div
+          role="region"
+          aria-live="polite"
+          className={`fixed left-1/2 -translate-x-1/2 z-30 ${
+            isTouchDevice ? 'bottom-36 sm:bottom-16' : 'bottom-16'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => void triggerInteraction(nearbyInteractable)}
+            className="px-5 py-3 rounded-xl border border-[#ff5c00]/75 bg-[#070709]/92 backdrop-blur-md text-xs font-mono text-[#f4ede4] hover:bg-[#111116] hover:border-[#ff5c00] shadow-[0_0_24px_rgba(255,92,0,0.3)] flex items-center gap-3 transition-all min-h-[46px] whitespace-nowrap cursor-pointer"
+          >
+            <span className="px-2 py-0.5 rounded bg-[#ff5c00] text-white font-bold text-[11px]">
+              {isTouchDevice ? 'TAP' : 'E'}
+            </span>
+            <span className="font-semibold tracking-wide">{nearbyInteractable.actionLabel}</span>
+            {nearbyInteractable.kind === 'portal' && (
+              <span className="text-[#f59e0b] hidden sm:inline">→</span>
+            )}
+          </button>
+        </div>
+      )}
+
+      {/* Non-Portal Architectural Inspection Card (Waystone / Terminal Demo) */}
+      {activeInspection && !isTransitioning && (
+        <div
+          role="dialog"
+          aria-label={activeInspection.title}
+          className="fixed bottom-16 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-md p-5 rounded-xl border border-[#f59e0b]/60 bg-[#0c0d12]/95 backdrop-blur-md shadow-2xl flex flex-col gap-3 font-mono"
+        >
+          <div className="flex items-center justify-between border-b border-[#26262e] pb-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#f59e0b]">
+              {activeInspection.title}
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveInspection(null)}
+              className="text-xs text-[#9ca3af] hover:text-white px-2 py-0.5 rounded border border-[#26262e]"
+            >
+              Close [E]
+            </button>
+          </div>
+          <p className="text-xs text-[#d4d4d8] leading-relaxed font-sans">
+            {activeInspection.inspectionNote}
+          </p>
+        </div>
+      )}
+
+      {/* Transition Error Banner */}
+      {transitionError && (
+        <div
+          role="alert"
+          className="fixed top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded border border-rose-500/60 bg-[#181014] text-xs font-mono text-rose-300 flex items-center gap-3"
+        >
+          <span>{transitionError}</span>
+          <button
+            type="button"
+            onClick={() => setTransitionError(null)}
+            className="text-white hover:text-rose-200"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {/* Subtle Visual World Transition Curtain */}
+      <div
+        aria-hidden={!isTransitioning}
+        className={`fixed inset-0 z-50 bg-[#050507] flex flex-col items-center justify-center gap-3 pointer-events-none transition-opacity duration-300 ${
+          transitionPhase === 'fading-out' || transitionPhase === 'loading'
+            ? 'opacity-100 pointer-events-auto'
+            : 'opacity-0'
+        }`}
+      >
+        <div className="w-8 h-8 rounded-full border-2 border-[#26262e] border-t-[#ff5c00] animate-spin" />
+        <span className="font-mono text-xs uppercase tracking-widest text-[#f59e0b]">
+          {transitionLabel ? `Entering ${transitionLabel}` : 'Traversing Portal...'}
+        </span>
+      </div>
 
       {/* Minimal Bottom Control Hint Pill */}
       {!webglError && (
@@ -411,6 +596,10 @@ export function ExploreExperience() {
             <span className="text-[#3f3f46]">•</span>
             <span>
               <strong className="text-[#ff5c00]">Shift</strong> Sprint
+            </span>
+            <span className="text-[#3f3f46]">•</span>
+            <span>
+              <strong className="text-[#ff5c00]">E</strong> Interact
             </span>
             <span className="text-[#3f3f46]">•</span>
             <span>
